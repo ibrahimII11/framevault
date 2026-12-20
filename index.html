@@ -1,0 +1,4000 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameVault — Cinema in Every Frame</title>
+  <meta name="description" content="Explore and download clean high-resolution cinema frames, episode stills, and color palettes from iconic films and series." />
+  <meta name="theme-color" content="#0b0c0e" />
+
+  <!-- Open Graph / Social Share Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="FrameVault — Cinema in Every Frame" />
+  <meta property="og:description" content="High-resolution film frames, episode stills, cinematography credits, and exportable color palette cards." />
+  <meta property="og:image" content="/hero-cinema.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FrameVault — Cinema in Every Frame" />
+  <meta name="twitter:description" content="High-resolution film frames, episode stills, and exportable color palette cards." />
+  <meta name="twitter:image" content="/hero-cinema.jpg" />
+
+  <!-- Inline Cinema Frame Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Crect x='12' y='16' width='40' height='32' rx='4' fill='none' stroke='%23e5a93c' stroke-width='4'/%3E%3Cpath d='M21 16v32M43 16v32M12 25h9M12 39h9M43 25h9M43 39h9' stroke='%23e5a93c' stroke-width='3.5'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,600;0,8..60,700;1,8..60,600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
+
+  <style>
+    :root {
+      --bg: #0b0c0e;
+      --bg-surface: #14161a;
+      --bg-elevated: #1c1f24;
+      --popover-bg: rgba(16, 17, 20, 0.97);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      --accent: #e5a93c;
+      --accent-rgb: 229, 169, 60;
+      --accent-soft: rgba(229, 169, 60, 0.16);
+      --accent-glow: rgba(229, 169, 60, 0.28);
+      --accent-text: #0c0d0f;
+      --tint-bg: rgba(229, 169, 60, 0.08);
+      --pill-bg: rgba(12, 13, 15, 0.68);
+      --pill-hover: rgba(24, 26, 30, 0.92);
+      --pill-text: #f3f4f6;
+      --topbar-grad: linear-gradient(180deg, rgba(8, 9, 11, 0.84) 0%, rgba(8, 9, 11, 0) 100%);
+      --card-shadow: 0 18px 38px rgba(0, 0, 0, 0.5);
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: "Source Serif 4", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --theme-ease: 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-mode="light"] {
+      --popover-bg: rgba(255, 255, 255, 0.98);
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #111317;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --pill-bg: rgba(255, 255, 255, 0.84);
+      --pill-hover: rgba(255, 255, 255, 0.97);
+      --pill-text: #111317;
+      --topbar-grad: linear-gradient(180deg, rgba(10, 10, 12, 0.62) 0%, rgba(10, 10, 12, 0) 100%);
+      --card-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+    }
+
+    html[lang="ar"] {
+      --font-sans: "IBM Plex Sans Arabic", "Inter", system-ui, sans-serif;
+      --font-serif: "IBM Plex Sans Arabic", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      transition: background-color var(--theme-ease);
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--theme-ease), color 0.3s ease;
+    }
+
+    .ambient-wash {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% -10%, var(--tint-bg), transparent 70%),
+        radial-gradient(circle at 85% 15%, rgba(var(--accent-rgb), 0.06), transparent 45%);
+      transition: background var(--theme-ease);
+    }
+
+    html[data-mode="light"] .ambient-wash { opacity: 0.32; }
+
+    /* ================= TOP BAR ================= */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 4vw, 44px);
+      gap: 12px;
+      background: var(--topbar-grad);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .topbar.solid {
+      background: color-mix(in srgb, var(--bg) 90%, transparent);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 4px 0;
+      transition: color 0.25s ease;
+    }
+
+    html[data-mode="light"] .topbar.solid .brand,
+    html[data-mode="light"] body.has-film .topbar.solid .brand {
+      color: var(--text);
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: grid;
+      place-items: center;
+      color: var(--accent);
+      transition: color var(--theme-ease), border-color 0.25s ease, transform 0.2s ease, background 0.25s ease;
+    }
+
+    html[data-mode="light"] .topbar.solid .brand-icon {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: var(--border);
+    }
+
+    .brand:hover .brand-icon { border-color: var(--accent); transform: scale(1.04); }
+
+    .brand-name {
+      font-family: "Inter", sans-serif;
+      font-size: 0.94rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .topbar-search-slot {
+      flex: 1;
+      max-width: 420px;
+      display: none;
+    }
+
+    body.has-film .topbar-search-slot { display: block; }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .picker-wrap { position: relative; }
+
+    .icon-pill {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-strong);
+      backdrop-filter: blur(12px);
+      color: var(--pill-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+    }
+
+    .icon-pill:hover {
+      border-color: var(--accent);
+      background: var(--pill-hover);
+    }
+
+    .icon-pill:active { transform: scale(0.96); }
+
+    .saved-count-badge {
+      display: none;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .saved-count-badge.show { display: inline-flex; }
+
+    .color-indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.35);
+      transition: background var(--theme-ease);
+    }
+
+    .mini-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      background: var(--popover-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      backdrop-filter: blur(22px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      padding: 8px;
+      display: none;
+      z-index: 95;
+    }
+
+    html[dir="rtl"] .mini-popover { right: auto; left: 0; }
+    .mini-popover.open { display: flex; }
+
+    .theme-popover {
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      width: 214px;
+    }
+
+    .theme-pop-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .theme-swatches-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .theme-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(128, 128, 128, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .theme-dot:hover { transform: scale(1.16); }
+    .theme-dot.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+      transform: scale(1.08);
+    }
+
+    .theme-dot.auto-dot {
+      background: conic-gradient(#e5a93c, #dc2626, #e05a8d, #a78bfa, #38bdf8, #2dd4bf, #00e054, #e5a93c);
+    }
+
+    .flag-svg {
+      width: 19px;
+      height: 13px;
+      border-radius: 2px;
+      overflow: hidden;
+      display: block;
+      box-shadow: 0 0 0 1px rgba(128, 128, 128, 0.3);
+      flex-shrink: 0;
+    }
+
+    .chevron-svg { width: 11px; height: 11px; opacity: 0.65; }
+
+    .lang-popover {
+      flex-direction: column;
+      min-width: 136px;
+      gap: 2px;
+      padding: 6px;
+    }
+
+    .lang-option {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: start;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .lang-option:hover { background: var(--accent-soft); color: var(--text); }
+    .lang-option.active { background: var(--accent-soft); color: var(--text); font-weight: 700; }
+
+    /* ================= HOME VIEW (100% EDGE-TO-EDGE HERO) ================= */
+    .home-view { display: block; }
+    body.has-film .home-view { display: none; }
+
+    .hero-stage {
+      position: relative;
+      width: 100%;
+      min-height: clamp(540px, 78vh, 800px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 120px 20px 72px;
+      overflow: hidden;
+    }
+
+    .hero-backdrop-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .hero-bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      filter: brightness(0.8) contrast(1.06);
+      display: block;
+    }
+
+    .hero-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.45) 0%,
+        rgba(0, 0, 0, 0.08) 28%,
+        rgba(0, 0, 0, 0.16) 56%,
+        color-mix(in srgb, var(--bg) 82%, transparent) 84%,
+        var(--bg) 100%
+      );
+      transition: background var(--theme-ease);
+    }
+
+    html[data-mode="light"] .hero-vignette {
+      background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.42) 0%,
+        rgba(0, 0, 0, 0.1) 34%,
+        rgba(0, 0, 0, 0.18) 60%,
+        rgba(245, 244, 240, 0.78) 86%,
+        var(--bg) 100%
+      );
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      max-width: 660px;
+      text-align: center;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.15rem, 4.8vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: #fff;
+      margin-bottom: 24px;
+      text-shadow: 0 8px 34px rgba(0, 0, 0, 0.85);
+    }
+
+    .hero-title span { color: var(--accent); transition: color var(--theme-ease); }
+    html[data-mode="light"] .hero-title span { color: #f6c462; }
+
+    /* ================= SIGNATURE SEARCH BAR ================= */
+    .search-component { position: relative; width: 100%; z-index: 40; }
+
+    .search-shell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 56px;
+      padding: 6px 8px 6px 16px;
+      border-radius: 14px;
+      background: rgba(12, 13, 16, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(24px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    html[dir="rtl"] .search-shell { padding: 6px 16px 6px 8px; }
+
+    .search-shell:focus-within {
+      background: rgba(15, 16, 20, 0.94);
+      border-color: var(--accent);
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.68), 0 0 0 3px var(--accent-soft);
+    }
+
+    .topbar .search-shell {
+      height: 38px;
+      border-radius: 9px;
+      padding: 3px 5px 3px 12px;
+      box-shadow: none;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    html[data-mode="light"] .topbar.solid .search-shell {
+      background: rgba(15, 23, 42, 0.06);
+      border-color: var(--border);
+    }
+
+    html[dir="rtl"] .topbar .search-shell { padding: 3px 12px 3px 5px; }
+
+    .search-icon {
+      width: 19px;
+      height: 19px;
+      color: var(--accent);
+      flex-shrink: 0;
+      opacity: 0.95;
+      transition: color var(--theme-ease);
+    }
+
+    html[data-mode="light"] .hero-content .search-icon { color: #f6c462; }
+    .topbar .search-icon { width: 15px; height: 15px; }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: none;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 500;
+    }
+
+    html[data-mode="light"] .topbar.solid .search-input { color: var(--text); }
+    .topbar .search-input { font-size: 0.85rem; }
+    .search-input::placeholder { color: #9ca3af; font-weight: 400; }
+
+    .search-clear {
+      display: none;
+      background: rgba(255, 255, 255, 0.12);
+      border: none;
+      color: #cbd5e1;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 0.72rem;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .search-clear.visible { display: grid; }
+    .search-clear:hover { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+    .search-go {
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      transition: background var(--theme-ease), filter 0.18s ease, transform 0.15s ease;
+    }
+
+    .search-go:hover { filter: brightness(1.08); }
+    .search-go:active { transform: scale(0.97); }
+    .topbar .search-go { height: 30px; padding: 0 11px; border-radius: 6px; font-size: 0.76rem; }
+
+    /* Autocomplete Dropdown */
+    .results-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      right: 0;
+      background: var(--popover-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      backdrop-filter: blur(26px);
+      box-shadow: 0 26px 65px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: none;
+      text-align: start;
+      max-height: 420px;
+      overflow-y: auto;
+    }
+
+    .results-menu.open { display: block; }
+
+    .result-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 10px 14px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.14s ease;
+    }
+
+    .result-row:last-child { border-bottom: none; }
+    .result-row:hover, .result-row.active { background: var(--accent-soft); }
+
+    .result-poster {
+      width: 38px;
+      height: 56px;
+      border-radius: 4px;
+      object-fit: cover;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .result-info { flex: 1; min-width: 0; }
+    .result-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .result-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 3px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .result-tag {
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .result-mono { font-family: var(--font-mono); font-size: 0.73rem; }
+    .menu-empty { padding: 18px; text-align: center; font-size: 0.86rem; color: var(--text-muted); }
+
+    /* Quick-Pick Chips */
+    .quick-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .quick-chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(12, 13, 16, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+      color: rgba(248, 249, 250, 0.88);
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    }
+
+    .quick-chip:hover {
+      border-color: var(--accent);
+      background: rgba(12, 13, 16, 0.92);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    .error-note {
+      display: none;
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fecaca;
+      font-size: 0.83rem;
+    }
+
+    .error-note.show { display: block; }
+
+    /* ================= ICONIC CLASSICS BROWSE ================= */
+    .browse-wrap {
+      max-width: 1220px;
+      margin: 4px auto 0;
+      padding: 0 clamp(16px, 4vw, 40px) 56px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .section-tabs { display: flex; align-items: center; gap: 22px; }
+
+    .sec-tab {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 11px 2px;
+      margin-bottom: -1px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color var(--theme-ease);
+    }
+
+    .sec-tab:hover { color: var(--text); }
+    .sec-tab.active { color: var(--text); border-bottom-color: var(--accent); }
+
+    .classics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .classic-card {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.28s ease;
+    }
+
+    .classic-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+      box-shadow: var(--card-shadow);
+    }
+
+    .classic-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .classic-card:hover img { transform: scale(1.06); }
+
+    .classic-shade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.04) 36%, rgba(8, 9, 12, 0.93) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 12px 13px;
+    }
+
+    .classic-title {
+      font-size: 0.91rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .classic-sub {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .classic-rating { color: #f6c462; font-weight: 600; }
+
+    /* ================= FILM / SERIES DETAIL PAGE ================= */
+    .film-page { display: none; padding-bottom: 56px; }
+    body.has-film .film-page { display: block; }
+
+    .film-backdrop-wrap {
+      position: relative;
+      width: 100%;
+      height: clamp(250px, 42vw, 470px);
+      margin: 0 auto;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .film-backdrop-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      display: block;
+    }
+
+    .film-backdrop-img.loaded { opacity: 0.75; }
+
+    .film-backdrop-fade {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(10, 10, 12, 0.42) 0%,
+        transparent 28%,
+        color-mix(in srgb, var(--bg) 74%, transparent) 76%,
+        var(--bg) 100%
+      );
+      transition: background var(--theme-ease);
+    }
+
+    .film-container {
+      max-width: 1180px;
+      margin: -110px auto 0;
+      padding: 0 clamp(16px, 4vw, 36px);
+      position: relative;
+      z-index: 5;
+    }
+
+    .film-header {
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      margin-bottom: 30px;
+    }
+
+    .film-poster {
+      width: 146px;
+      aspect-ratio: 2 / 3;
+      border-radius: 6px;
+      object-fit: cover;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: var(--card-shadow);
+      flex-shrink: 0;
+    }
+
+    .film-meta { flex: 1; min-width: 0; padding-bottom: 4px; }
+
+    .film-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 11px;
+    }
+
+    .film-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.7rem, 3.3vw, 2.55rem);
+      font-weight: 700;
+      line-height: 1.12;
+      color: var(--text);
+    }
+
+    .film-year { font-family: var(--font-mono); font-size: 0.96rem; color: var(--text-secondary); }
+
+    .film-byline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 14px;
+      margin-top: 8px;
+      font-size: 0.87rem;
+      color: var(--text-secondary);
+    }
+
+    .credit-chip {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--text);
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 1px dashed rgba(156, 163, 175, 0.4);
+      transition: color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .credit-chip:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .byline-sep { opacity: 0.35; }
+    .film-score { font-family: var(--font-mono); font-size: 0.8rem; color: var(--accent); font-weight: 600; }
+
+    .film-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .ext-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      text-decoration: none;
+      font-family: var(--font-sans);
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .ext-btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+    .lbx-dots { display: inline-flex; gap: 2.5px; align-items: center; }
+    .lbx-dots i { display: block; width: 7px; height: 7px; border-radius: 50%; }
+    .lbx-dots i:nth-child(1) { background: #ff8000; }
+    .lbx-dots i:nth-child(2) { background: #00e054; }
+    .lbx-dots i:nth-child(3) { background: #40bcf4; }
+
+    .srz-badge {
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      color: #fff;
+      font-family: "Inter", sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .palette-strip {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+    }
+
+    .palette-swatch {
+      width: 28px;
+      height: 100%;
+      border: none;
+      cursor: pointer;
+      transition: width 0.2s ease, filter 0.15s ease;
+    }
+
+    .palette-swatch:hover { width: 38px; filter: brightness(1.12); }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .filter-tabs { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 2px;
+      margin-bottom: -1px;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color var(--theme-ease);
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--text); border-bottom-color: var(--accent); }
+
+    .filter-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 9px;
+      padding-bottom: 7px;
+    }
+
+    .frame-count { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted); }
+
+    .ui-select {
+      background: var(--bg-surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .ui-select option { background: var(--bg-surface); color: var(--text); }
+
+    .zip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 6px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .zip-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .zip-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    /* ================= FRAMES GALLERY ================= */
+    .frames-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .frame-item {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: border-color 0.22s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .frame-item:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: var(--card-shadow);
+    }
+
+    .frame-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .frame-item:hover img { transform: scale(1.03); }
+
+    .frame-hover {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 10, 14, 0.5) 0%, transparent 34%, transparent 50%, rgba(8, 10, 14, 0.92) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .frame-item:hover .frame-hover { opacity: 1; }
+
+    /* Keep bookmark badge subtly visible if frame is saved */
+    .frame-item.is-saved .saved-corner-dot {
+      opacity: 1;
+    }
+
+    .saved-corner-dot {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: var(--accent);
+      color: var(--accent-text);
+      display: grid;
+      place-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 2;
+    }
+
+    .frame-item:hover .saved-corner-dot { opacity: 0; }
+
+    .frame-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ep-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 4px;
+      background: rgba(10, 12, 16, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      direction: ltr;
+    }
+
+    .frame-save-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(10, 12, 16, 0.76);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .frame-save-btn:hover { border-color: var(--accent); }
+    .frame-save-btn.saved {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .frame-bottom-bar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .frame-spec {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.88);
+      direction: ltr;
+    }
+
+    .frame-dl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 6px;
+      background: #fff;
+      color: #0e1217;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .frame-dl:hover { background: var(--accent); color: var(--accent-text); }
+
+    .load-more-wrap {
+      display: none;
+      justify-content: center;
+      margin-top: 26px;
+    }
+
+    .load-more-wrap.show { display: flex; }
+
+    .load-more-btn {
+      padding: 9px 20px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .load-more-btn:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+    .skeleton, .classic-skeleton {
+      background: linear-gradient(90deg, rgba(128,128,128,0.08) 25%, rgba(128,128,128,0.16) 50%, rgba(128,128,128,0.08) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.35s infinite linear;
+    }
+
+    .skeleton { aspect-ratio: 16 / 9; border-radius: 6px; }
+    .classic-skeleton { aspect-ratio: 16 / 10; border-radius: 8px; }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    .empty-msg {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ================= LIGHTBOX (PRO STUDIO BAR) ================= */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      background: rgba(7, 9, 13, 0.96);
+      backdrop-filter: blur(18px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 66px 20px 24px;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lb-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      min-height: 60px;
+      padding: 10px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lb-info { font-family: var(--font-mono); font-size: 0.79rem; color: #cbd5e1; direction: ltr; }
+    .lb-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+
+    .lb-btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lb-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.16); border-color: rgba(255, 255, 255, 0.3); }
+    .lb-btn:disabled { opacity: 0.55; cursor: wait; }
+    .lb-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .lb-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .lb-btn.saved { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .crop-wrap { position: relative; }
+
+    .crop-menu {
+      position: absolute;
+      top: calc(100% + 7px);
+      right: 0;
+      min-width: 196px;
+      background: rgba(16, 18, 23, 0.98);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9px;
+      padding: 5px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.75);
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 160;
+    }
+
+    html[dir="rtl"] .crop-menu { right: auto; left: 0; }
+    .crop-menu.open { display: flex; }
+
+    .crop-opt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: #e5e7eb;
+      font-family: var(--font-sans);
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: start;
+      transition: background 0.14s ease;
+    }
+
+    .crop-opt:hover { background: var(--accent-soft); color: #fff; }
+    .crop-opt small { font-family: var(--font-mono); font-size: 0.69rem; color: #9ca3af; direction: ltr; }
+
+    .lb-img {
+      max-width: 92vw;
+      max-height: 80vh;
+      border-radius: 6px;
+      object-fit: contain;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+    }
+
+    .lb-arrow {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 1.3rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .lb-arrow:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .lb-prev { left: 18px; }
+    .lb-next { right: 18px; }
+
+    /* ================= OVERLAY MODALS (SAVED FRAMES & PERSON FILMOGRAPHY) ================= */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 115;
+      background: rgba(6, 7, 10, 0.82);
+      backdrop-filter: blur(14px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 980px;
+      max-height: 86vh;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title-wrap h2 {
+      font-family: var(--font-serif);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .modal-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .modal-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 20px 22px 26px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 13px;
+    }
+
+    .saved-card-meta {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px 11px 10px;
+      background: linear-gradient(180deg, transparent, rgba(8, 10, 14, 0.94));
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .saved-card-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 170px;
+    }
+
+    .saved-card-sub {
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      color: rgba(255, 255, 255, 0.68);
+    }
+
+    .saved-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(14, 16, 22, 0.8);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .mini-icon-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--popover-bg);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 220;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 1024px) {
+      .classics-grid { grid-template-columns: repeat(3, 1fr); }
+      .frames-grid, .modal-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 700px) {
+      .hero-stage { min-height: 64vh; padding-top: 96px; padding-bottom: 52px; }
+      .classics-grid { grid-template-columns: repeat(2, 1fr); }
+      .frames-grid, .modal-grid { grid-template-columns: 1fr; }
+      .film-container { margin-top: -70px; }
+      .film-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .film-poster { width: 106px; }
+      .frame-hover { opacity: 1; }
+      .lb-arrow { display: none; }
+      .topbar-search-slot { max-width: 140px; }
+      .brand-name { font-size: 0.8rem; }
+      .lb-bar { padding: 8px 12px; }
+    }
+
+    /* ================= FOOTER ================= */
+    .site-footer {
+      width: 100%;
+      margin-top: auto;
+      border-top: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+    }
+
+    .footer-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px clamp(16px, 4vw, 40px);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .footer-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .footer-brand strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .footer-socials {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .social-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+    }
+
+    .social-icon-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+
+    .social-icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    @media (max-width: 540px) {
+      .footer-inner {
+        justify-content: center;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-wash"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar" id="topbar">
+    <button class="brand" id="resetHome" type="button" aria-label="FrameVault">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+          <path d="M7 4v16M17 4v16M2 9h5M2 15h5M17 9h5M17 15h5"></path>
+        </svg>
+      </span>
+      <span class="brand-name">FrameVault</span>
+    </button>
+
+    <div class="topbar-search-slot" id="topbarSearchSlot"></div>
+
+    <div class="topbar-actions">
+      <!-- Random Classic Shuffle -->
+      <button class="icon-pill" id="randomBtn" type="button" title="Random Classic" aria-label="Random Classic">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 3 21 3 21 8"></polyline>
+          <line x1="4" y1="20" x2="21" y2="3"></line>
+          <polyline points="21 16 21 21 16 21"></polyline>
+          <line x1="15" y1="15" x2="21" y2="21"></line>
+          <line x1="4" y1="4" x2="9" y2="9"></line>
+        </svg>
+      </button>
+
+      <!-- Saved Frames Vault -->
+      <button class="icon-pill" id="savedBtn" type="button" title="Saved Frames" aria-label="Saved Frames">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+        </svg>
+        <span class="saved-count-badge" id="savedBadge">0</span>
+      </button>
+
+      <!-- Curated Cinema Theme Picker -->
+      <div class="picker-wrap" id="themeWrap">
+        <button class="icon-pill" id="themeBtn" type="button" title="Theme" aria-label="Theme">
+          <span class="color-indicator" id="colorIndicator"></span>
+          <svg class="chevron-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+        <div class="mini-popover theme-popover" id="themePopover">
+          <div class="theme-pop-title" data-i18n="themeTitle">Theme</div>
+          <div class="theme-swatches-grid">
+            <button class="theme-dot auto-dot active" data-theme="auto" title="Auto" type="button"></button>
+            <button class="theme-dot" data-theme="black" style="background:#050505" title="Pitch Black" type="button"></button>
+            <button class="theme-dot" data-theme="white" style="background:#f5f4f0" title="Gallery White" type="button"></button>
+            <button class="theme-dot" data-theme="silver" style="background:#cbd5e1" title="Silver Noir" type="button"></button>
+            <button class="theme-dot" data-theme="amber" style="background:#e5a93c" title="Marquee Gold" type="button"></button>
+            <button class="theme-dot" data-theme="crimson" style="background:#dc2626" title="Theater Red" type="button"></button>
+            <button class="theme-dot" data-theme="rose" style="background:#e05a8d" title="Velvet Rose" type="button"></button>
+            <button class="theme-dot" data-theme="emerald" style="background:#00e054" title="Emerald" type="button"></button>
+            <button class="theme-dot" data-theme="teal" style="background:#2dd4bf" title="Cinema Neon" type="button"></button>
+            <button class="theme-dot" data-theme="blue" style="background:#38bdf8" title="Midnight Blue" type="button"></button>
+            <button class="theme-dot" data-theme="violet" style="background:#a78bfa" title="Dusk Violet" type="button"></button>
+            <button class="theme-dot" data-theme="orange" style="background:#f97316" title="Dune Orange" type="button"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flag Language Switcher -->
+      <div class="picker-wrap" id="langWrap">
+        <button class="icon-pill" id="langBtn" type="button" aria-label="Language">
+          <span id="activeFlag"></span>
+          <svg class="chevron-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </button>
+        <div class="mini-popover lang-popover" id="langPopover">
+          <button class="lang-option" data-lang="en" type="button">
+            <span class="flag-slot-en"></span>
+            <span>English</span>
+          </button>
+          <button class="lang-option" data-lang="ar" type="button">
+            <span class="flag-slot-ar"></span>
+            <span>العربية</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HOME VIEW ================= -->
+  <div class="home-view" id="homeView">
+    <section class="hero-stage">
+      <div class="hero-backdrop-layer">
+        <img id="heroBgImg" class="hero-bg-img" alt="Behind the Camera" />
+        <div class="hero-vignette"></div>
+      </div>
+
+      <div class="hero-content">
+        <h1 class="hero-title" id="heroTitle">Cinema in <span>every frame.</span></h1>
+
+        <div id="homeSearchSlot">
+          <div class="search-component" id="searchComponent">
+            <div class="search-shell">
+              <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.3-4.3"></path>
+              </svg>
+              <input
+                id="searchInput"
+                class="search-input"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Search The Godfather, The Sopranos, The Wire, Interstellar..."
+              />
+              <button id="searchClear" class="search-clear" type="button" aria-label="Clear">✕</button>
+              <button id="searchGo" class="search-go" type="button" data-i18n="searchBtn">Search</button>
+            </div>
+            <div id="resultsMenu" class="results-menu"></div>
+          </div>
+        </div>
+
+        <div class="quick-row" id="quickRow">
+          <button class="quick-chip" data-query="The Sopranos" type="button">The Sopranos</button>
+          <button class="quick-chip" data-query="The Godfather" type="button">The Godfather</button>
+          <button class="quick-chip" data-query="The Wire" type="button">The Wire</button>
+          <button class="quick-chip" data-query="Better Call Saul" type="button">Better Call Saul</button>
+          <button class="quick-chip" data-query="The Shawshank Redemption" type="button">Shawshank</button>
+          <button class="quick-chip" id="heroRandomChip" type="button">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="16 3 21 3 21 8"></polyline>
+              <line x1="4" y1="20" x2="21" y2="3"></line>
+              <polyline points="21 16 21 21 16 21"></polyline>
+              <line x1="15" y1="15" x2="21" y2="21"></line>
+            </svg>
+            <span data-i18n="surpriseMe">Random</span>
+          </button>
+        </div>
+
+        <div id="errorNote" class="error-note"></div>
+      </div>
+    </section>
+
+    <section class="browse-wrap" id="browseWrap">
+      <div class="section-bar">
+        <div class="section-tabs">
+          <button class="sec-tab active" data-browse="movie" data-i18n="iconicFilms" type="button">Iconic Films</button>
+          <button class="sec-tab" data-browse="tv" data-i18n="iconicSeries" type="button">Iconic Series</button>
+        </div>
+      </div>
+      <div id="classicsGrid" class="classics-grid"></div>
+    </section>
+  </div>
+
+  <!-- ================= FILM / SERIES DETAIL VIEW ================= -->
+  <section class="film-page" id="filmPage">
+    <div class="film-backdrop-wrap">
+      <img id="filmBackdrop" class="film-backdrop-img" alt="" />
+      <div class="film-backdrop-fade"></div>
+    </div>
+
+    <div class="film-container">
+      <div class="film-header">
+        <img id="filmPoster" class="film-poster" alt="" />
+        <div class="film-meta">
+          <div class="film-title-row">
+            <h1 id="filmTitle" class="film-title"></h1>
+            <span id="filmYear" class="film-year"></span>
+          </div>
+
+          <div class="film-byline" id="filmByline"></div>
+
+          <div class="film-actions">
+            <a id="trackerLink" class="ext-btn" target="_blank" rel="noopener noreferrer">
+              <span id="trackerIcon"></span>
+              <span id="trackerLabel">Letterboxd</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="opacity:0.6">
+                <path d="M7 17 17 7"></path>
+                <path d="M7 7h10v10"></path>
+              </svg>
+            </a>
+
+            <button id="shareLinkBtn" class="ext-btn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+              </svg>
+              <span data-i18n="shareBtn">Share</span>
+            </button>
+
+            <div id="paletteStrip" class="palette-strip" aria-label="Color Palette"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="filter-tabs" id="filterTabs"></div>
+
+        <div class="filter-right">
+          <select id="seasonSelect" class="ui-select" style="display:none" aria-label="Season"></select>
+          <span id="frameCount" class="frame-count"></span>
+          <select id="sortSelect" class="ui-select" aria-label="Sort">
+            <option value="order" data-i18n="sortOrder">Scene / Episode order</option>
+            <option value="resolution" data-i18n="sortRes">Highest resolution</option>
+            <option value="rating" data-i18n="sortRated">Top rated</option>
+          </select>
+          <button id="downloadZipBtn" class="zip-btn" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span id="zipBtnLabel" data-i18n="zipTop10">ZIP (Top 10)</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="framesGrid" class="frames-grid"></div>
+
+      <div id="loadMoreWrap" class="load-more-wrap">
+        <button id="loadMoreBtn" class="load-more-btn" type="button" data-i18n="loadMoreStills">Load more episode frames</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span>© 2026 <strong>FrameVault</strong></span>
+        <span style="opacity:0.4">·</span>
+        <span data-i18n="footerCredit">Built by Ibrahim</span>
+      </div>
+
+      <div class="footer-socials">
+        <a
+          class="social-icon-btn"
+          href="https://x.com/sle1i"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="X (@sle1i)"
+          aria-label="X @sle1i"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+          </svg>
+        </a>
+
+        <a
+          class="social-icon-btn"
+          href="https://github.com/ibrahimII11"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="GitHub (ibrahimII11)"
+          aria-label="GitHub ibrahimII11"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z"/>
+          </svg>
+        </a>
+
+        <a
+          id="footerEmailBtn"
+          class="social-icon-btn"
+          href="mailto:poiuyt558800@gmail.com"
+          title="Email"
+          aria-label="Contact via Email"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= LIGHTBOX (PRO STUDIO CONTROLS) ================= -->
+  <div id="lightbox" class="lightbox" aria-hidden="true">
+    <div class="lb-bar">
+      <div id="lbInfo" class="lb-info"></div>
+      <div class="lb-controls">
+        <button id="lbSaveBtn" class="lb-btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+          </svg>
+          <span id="lbSaveLabel" data-i18n="saveFrame">Save</span>
+        </button>
+
+        <button id="lbPaletteBtn" class="lb-btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+            <line x1="3" y1="15" x2="21" y2="15"></line>
+            <line x1="9" y1="15" x2="9" y2="21"></line>
+            <line x1="15" y1="15" x2="15" y2="21"></line>
+          </svg>
+          <span id="lbPaletteLabel" data-i18n="paletteCard">Palette Card</span>
+        </button>
+
+        <div class="crop-wrap" id="cropWrap">
+          <button id="lbCropBtn" class="lb-btn" type="button">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2v14a2 2 0 0 0 2 2h14"></path>
+              <path d="M18 22V8a2 2 0 0 0-2-2H2"></path>
+            </svg>
+            <span data-i18n="cropExport">Crop</span>
+            <svg class="chevron-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="m6 9 6 6 6-6"></path>
+            </svg>
+          </button>
+          <div class="crop-menu" id="cropMenu">
+            <button class="crop-opt" data-crop="16:9" type="button"><span data-i18n="cropDesktop">Desktop</span><small>16:9 · 1920×1080</small></button>
+            <button class="crop-opt" data-crop="9:16" type="button"><span data-i18n="cropPhone">Phone Wallpaper</span><small>9:16 · 1080×1920</small></button>
+            <button class="crop-opt" data-crop="4:5" type="button"><span data-i18n="cropPost">Portrait Post</span><small>4:5 · 1080×1350</small></button>
+            <button class="crop-opt" data-crop="3:1" type="button"><span data-i18n="cropHeader">X / Banner</span><small>3:1 · 1500×500</small></button>
+          </div>
+        </div>
+
+        <button id="lbDownload" class="lb-btn primary" type="button" data-i18n="downloadOrig">Download</button>
+        <button id="lbClose" class="lb-btn" type="button" aria-label="Close">✕</button>
+      </div>
+    </div>
+
+    <button id="lbPrev" class="lb-arrow lb-prev" type="button" aria-label="Previous">‹</button>
+    <img id="lbImg" class="lb-img" alt="" />
+    <button id="lbNext" class="lb-arrow lb-next" type="button" aria-label="Next">›</button>
+  </div>
+
+  <!-- ================= SAVED FRAMES MODAL ================= -->
+  <div id="savedModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h2 data-i18n="savedVaultTitle">Saved Frames</h2>
+          <div class="modal-sub" id="savedModalSub"></div>
+        </div>
+        <div class="modal-head-actions">
+          <button id="savedZipBtn" class="zip-btn" type="button" data-i18n="downloadAllSaved">ZIP All</button>
+          <button id="clearSavedBtn" class="zip-btn" type="button" data-i18n="clearAll">Clear</button>
+          <button id="closeSavedModal" class="icon-pill" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="savedGrid" class="modal-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= PERSON FILMOGRAPHY MODAL (DoP / DIRECTOR) ================= -->
+  <div id="personModal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <h2 id="personModalName"></h2>
+          <div class="modal-sub" id="personModalRole"></div>
+        </div>
+        <div class="modal-head-actions">
+          <button id="closePersonModal" class="icon-pill" type="button" aria-label="Close">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div id="personGrid" class="modal-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const IMG_BASE = "https://image.tmdb.org/t/p/";
+
+    // Smart Hero Image Loader (auto-detects hero-cinema.jpg / .jpeg / Windows double extensions)
+    (function loadHeroImage() {
+      const heroImg = document.getElementById("heroBgImg");
+      const candidates = [
+        "hero-cinema.jpg?v=6",
+        "hero-cinema.jpeg?v=6",
+        "hero-cinema.jpg.jpeg?v=6",
+        "hero-cinema.jpg.jpg?v=6",
+        "hero-cinema.png?v=6",
+      ];
+      let idx = 0;
+      heroImg.onerror = () => {
+        idx += 1;
+        if (idx < candidates.length) heroImg.src = candidates[idx];
+      };
+      heroImg.src = candidates[0];
+    })();
+
+    const ICONIC_CATALOG = {
+      movie: [
+        { query: "The Shawshank Redemption", year: "1994" },
+        { query: "The Godfather", year: "1972" },
+        { query: "The Dark Knight", year: "2008" },
+        { query: "GoodFellas", year: "1990" },
+        { query: "Pulp Fiction", year: "1994" },
+        { query: "Fight Club", year: "1999" },
+        { query: "Interstellar", year: "2014" },
+        { query: "Se7en", year: "1995" },
+        { query: "Taxi Driver", year: "1976" },
+        { query: "The Godfather Part II", year: "1974" },
+        { query: "Blade Runner 2049", year: "2017" },
+        { query: "Dune: Part Two", year: "2024" },
+      ],
+      tv: [
+        { query: "The Sopranos", year: "1999" },
+        { query: "The Wire", year: "2002" },
+        { query: "Better Call Saul", year: "2015" },
+        { query: "Breaking Bad", year: "2008" },
+        { query: "Dexter", year: "2006" },
+        { query: "Game of Thrones", year: "2011" },
+        { query: "True Detective", year: "2014" },
+        { query: "Chernobyl", year: "2019" },
+        { query: "Mr. Robot", year: "2015" },
+        { query: "Succession", year: "2018" },
+        { query: "Mad Men", year: "2007" },
+        { query: "Band of Brothers", year: "2001" },
+      ],
+    };
+
+    // Expanded pool for the Random Classic button
+    const RANDOM_POOL = [
+      ...ICONIC_CATALOG.movie.map((x) => ({ ...x, type: "movie" })),
+      ...ICONIC_CATALOG.tv.map((x) => ({ ...x, type: "tv" })),
+      { query: "2001: A Space Odyssey", year: "1968", type: "movie" },
+      { query: "There Will Be Blood", year: "2007", type: "movie" },
+      { query: "No Country for Old Men", year: "2007", type: "movie" },
+      { query: "Sicario", year: "2015", type: "movie" },
+      { query: "Prisoners", year: "2013", type: "movie" },
+      { query: "The Shining", year: "1980", type: "movie" },
+      { query: "Apocalypse Now", year: "1979", type: "movie" },
+      { query: "In the Mood for Love", year: "2000", type: "movie" },
+      { query: "Oppenheimer", year: "2023", type: "movie" },
+      { query: "The Batman", year: "2022", type: "movie" },
+      { query: "Hannibal", year: "2013", type: "tv" },
+      { query: "Twin Peaks", year: "1990", type: "tv" },
+    ];
+
+    const CROP_PRESETS = {
+      "16:9": { w: 1920, h: 1080, tag: "desktop-16x9" },
+      "9:16": { w: 1080, h: 1920, tag: "phone-9x16" },
+      "4:5":  { w: 1080, h: 1350, tag: "post-4x5" },
+      "3:1":  { w: 1500, h: 500,  tag: "header-3x1" },
+    };
+
+    const FLAGS = {
+      en: `<svg class="flag-svg" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="60" height="40" fill="#012169"/>
+        <path d="M0 0 L60 40 M60 0 L0 40" stroke="#fff" stroke-width="8"/>
+        <path d="M0 0 L60 40 M60 0 L0 40" stroke="#C8102E" stroke-width="4"/>
+        <path d="M30 0 V40 M0 20 H60" stroke="#fff" stroke-width="12"/>
+        <path d="M30 0 V40 M0 20 H60" stroke="#C8102E" stroke-width="7"/>
+      </svg>`,
+      ar: `<svg class="flag-svg" viewBox="0 0 60 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <rect width="60" height="40" fill="#006C35"/>
+        <g fill="#fff">
+          <rect x="13" y="13" width="34" height="2.4" rx="1.2"/>
+          <rect x="16" y="17.5" width="28" height="2.2" rx="1.1"/>
+          <rect x="19" y="10" width="2.2" height="6" rx="1"/>
+          <rect x="26" y="9.5" width="2.2" height="6.5" rx="1"/>
+          <rect x="33" y="10" width="2.2" height="6" rx="1"/>
+          <rect x="40" y="9.5" width="2.2" height="6.5" rx="1"/>
+          <path d="M15 26.5 H43 L46 25.2 L44.2 28 H15 Z"/>
+          <rect x="41.5" y="24.2" width="1.8" height="4.8" rx="0.8"/>
+        </g>
+      </svg>`
+    };
+
+    const TRACKER_ICONS = {
+      letterboxd: `<span class="lbx-dots" aria-hidden="true"><i></i><i></i><i></i></span>`,
+      serializd: `<span class="srz-badge" aria-hidden="true">S</span>`,
+    };
+
+    const THEME_PRESETS = {
+      noir:    { mode: "dark",  bg: "#0b0c0e", surf: "#14161a", elev: "#1c1f24", accent: "#e5a93c", rgb: "229, 169, 60",  text: "#0c0d0f" },
+      black:   { mode: "dark",  bg: "#000000", surf: "#0b0b0c", elev: "#151517", accent: "#ffffff", rgb: "255, 255, 255", text: "#000000" },
+      white:   { mode: "light", bg: "#f5f4f0", surf: "#ffffff", elev: "#eceae4", accent: "#111317", rgb: "17, 19, 23",    text: "#ffffff" },
+      silver:  { mode: "dark",  bg: "#111214", surf: "#191b1f", elev: "#23262b", accent: "#cbd5e1", rgb: "203, 213, 225", text: "#0e1013" },
+      amber:   { mode: "dark",  bg: "#110e0b", surf: "#1a1612", elev: "#241f19", accent: "#e5a93c", rgb: "229, 169, 60",  text: "#0f0d0a" },
+      crimson: { mode: "dark",  bg: "#130b0c", surf: "#1d1113", elev: "#28171a", accent: "#e11d48", rgb: "225, 29, 72",   text: "#ffffff" },
+      rose:    { mode: "dark",  bg: "#120d13", surf: "#1b141d", elev: "#251c28", accent: "#e05a8d", rgb: "224, 90, 141",  text: "#ffffff" },
+      emerald: { mode: "dark",  bg: "#0c1310", surf: "#131e19", elev: "#1b2a23", accent: "#00e054", rgb: "0, 224, 84",    text: "#09100c" },
+      teal:    { mode: "dark",  bg: "#0b1314", surf: "#121e20", elev: "#192a2d", accent: "#2dd4bf", rgb: "45, 212, 191",  text: "#071212" },
+      blue:    { mode: "dark",  bg: "#0c1118", surf: "#131c26", elev: "#1b2735", accent: "#38bdf8", rgb: "56, 189, 248",  text: "#081018" },
+      violet:  { mode: "dark",  bg: "#100e18", surf: "#181524", elev: "#221e33", accent: "#a78bfa", rgb: "167, 139, 250", text: "#0d0c14" },
+      orange:  { mode: "dark",  bg: "#140e0a", surf: "#1e1610", elev: "#2a1f17", accent: "#f97316", rgb: "249, 115, 22",  text: "#120c08" },
+    };
+
+    const I18N = {
+      en: {
+        themeTitle: "Theme",
+        heroHtml: `Cinema in <span>every frame.</span>`,
+        placeholder: "Search The Godfather, The Sopranos, The Wire, Interstellar...",
+        searchBtn: "Search",
+        surpriseMe: "Random",
+        iconicFilms: "Iconic Films",
+        iconicSeries: "Iconic Series",
+        film: "Film",
+        series: "Series",
+        noResults: "No matches found",
+        directedBy: "Directed by",
+        createdBy: "Created by",
+        shotBy: "Cinematography",
+        letterboxd: "Letterboxd",
+        serializd: "Serializd",
+        shareBtn: "Share",
+        linkCopied: "Direct link copied",
+        tabEpisodeStills: "Episode Frames",
+        tabSceneFrames: "Scene Frames",
+        tab4k: "4K / 2K",
+        tabBackdrops: "Clean Backdrops",
+        seasonLabel: (n) => `Season ${n}`,
+        sortOrder: "Scene / Episode order",
+        sortRes: "Highest resolution",
+        sortRated: "Top rated",
+        zipTop10: "ZIP (Top 10)",
+        zipPacking: (a, b) => `Packing ${a}/${b}...`,
+        zipDone: "ZIP downloaded",
+        framesUnit: (n) => `${n} ${n === 1 ? "frame" : "frames"}`,
+        download: "Download",
+        downloadOrig: "Download",
+        saveFrame: "Save",
+        savedFrame: "Saved",
+        paletteCard: "Palette Card",
+        renderingCard: "Rendering...",
+        cardReady: "Palette card exported",
+        cropExport: "Crop",
+        cropDesktop: "Desktop",
+        cropPhone: "Phone Wallpaper",
+        cropPost: "Portrait Post",
+        cropHeader: "X / Banner",
+        cropping: "Cropping...",
+        cropReady: (r) => `Exported ${r} crop`,
+        loadMoreStills: "Load more episode frames",
+        loadingMore: "Loading more frames...",
+        emptyFrames: "No clean scene frames available for this filter.",
+        downloading: "Downloading original frame...",
+        copied: (hex) => `Copied ${hex}`,
+        savedAdded: "Saved to your vault",
+        savedRemoved: "Removed from saved",
+        savedVaultTitle: "Saved Frames",
+        savedCountSub: (n) => `${n} saved locally on this device`,
+        savedEmpty: "No saved frames yet. Click the bookmark icon on any frame to save it here.",
+        downloadAllSaved: "ZIP All",
+        clearAll: "Clear",
+        filmographyRoleDop: "Director of Photography",
+        filmographyRoleDir: "Director",
+        filmographyRoleCreator: "Creator",
+        filmographyEmpty: "No credited works with backdrops found.",
+        pickingRandom: "Picking a classic...",
+        footerCredit: "Built by Ibrahim",
+        emailCopied: "Email copied to clipboard",
+        serverError: (msg) => `Server error: ${msg}`,
+      },
+      ar: {
+        themeTitle: "الثيم والألوان",
+        heroHtml: `استخرج أجمل <span>فريمات السينما</span>`,
+        placeholder: "ابحث مثل: The Godfather, The Sopranos, The Wire, Dexter...",
+        searchBtn: "بحث",
+        surpriseMe: "عشوائي",
+        iconicFilms: "أشهر الأفلام",
+        iconicSeries: "أشهر المسلسلات",
+        film: "فيلم",
+        series: "مسلسل",
+        noResults: "لا توجد نتائج مطابقة",
+        directedBy: "إخراج",
+        createdBy: "تأليف",
+        shotBy: "تصوير",
+        letterboxd: "ليتربوكس",
+        serializd: "Serializd",
+        shareBtn: "مشاركة",
+        linkCopied: "تم نسخ الرابط المباشر",
+        tabEpisodeStills: "لقطات من الحلقات",
+        tabSceneFrames: "لقطات الفيلم",
+        tab4k: "4K / 2K",
+        tabBackdrops: "خلفيات نظيفة",
+        seasonLabel: (n) => `الموسم ${n}`,
+        sortOrder: "ترتيب الحلقات / المشاهد",
+        sortRes: "الأعلى دقة",
+        sortRated: "الأعلى تقييماً",
+        zipTop10: "تحميل ZIP (10)",
+        zipPacking: (a, b) => `تجهيز ${a}/${b}...`,
+        zipDone: "تم تحميل ملف الـ ZIP",
+        framesUnit: (n) => `${n} فريم`,
+        download: "تحميل",
+        downloadOrig: "تحميل الأصلي",
+        saveFrame: "حفظ",
+        savedFrame: "محفوظ",
+        paletteCard: "بطاقة الألوان",
+        renderingCard: "جاري التصميم...",
+        cardReady: "تم حفظ بطاقة الألوان",
+        cropExport: "قصّ بأبعاد",
+        cropDesktop: "خلفية ديسكتوب",
+        cropPhone: "خلفية جوال",
+        cropPost: "بوست إنستغرام",
+        cropHeader: "هيدر X",
+        cropping: "جاري القص...",
+        cropReady: (r) => `تم حفظ المقاس ${r}`,
+        loadMoreStills: "تحميل لقطات إضافية من باقي الحلقات",
+        loadingMore: "جاري جلب لقطات إضافية...",
+        emptyFrames: "لا توجد لقطات متاحة في هذا القسم.",
+        downloading: "جاري تحميل الفريم بأعلى جودة...",
+        copied: (hex) => `تم نسخ اللون ${hex}`,
+        savedAdded: "تم الحفظ في المفضلة",
+        savedRemoved: "تمت الإزالة من المفضلة",
+        savedVaultTitle: "الفريمات المحفوظة",
+        savedCountSub: (n) => `${n} فريم محفوظ على جهازك`,
+        savedEmpty: "ما حفظت أي فريم بعد. اضغط علامة الحفظ على أي فريم عشان ينجمع هنا.",
+        downloadAllSaved: "تحميل الكل ZIP",
+        clearAll: "مسح الكل",
+        filmographyRoleDop: "مدير التصوير السينمائي",
+        filmographyRoleDir: "المخرج",
+        filmographyRoleCreator: "المؤلف",
+        filmographyEmpty: "لا توجد أعمال متوفرة حالياً.",
+        pickingRandom: "جاري اختيار تحفة سينمائية...",
+        footerCredit: "تطوير إبراهيم",
+        emailCopied: "تم نسخ الإيميل",
+        serverError: (msg) => `خطأ بالخادم: ${msg}`,
+      },
+    };
+
+    function loadSavedFrames() {
+      try {
+        const raw = localStorage.getItem("fv_saved_frames_v1");
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const state = {
+      lang: localStorage.getItem("fv_lang_v3") === "ar" ? "ar" : "en",
+      themeMode: localStorage.getItem("fv_theme_v3") || "auto",
+      browseType: "movie",
+      classicsCache: { movie: null, tv: null },
+      savedFrames: loadSavedFrames(),
+      currentItem: null,
+      currentType: "movie",
+      directors: [],
+      cinematographers: [],
+      seasons: [],
+      selectedSeason: 1,
+      seasonEpisodes: [],
+      loadedExtraEpCount: 0,
+      episodeFrames: [],
+      cleanBackdrops: [],
+      activeTab: "scenes",
+      filteredFrames: [],
+      lightboxSource: "gallery", // "gallery" | "saved"
+      sort: "order",
+      searchResults: [],
+      activeIndex: -1,
+      lightboxIndex: 0,
+      searchTimer: null,
+    };
+
+    const els = {
+      topbar: document.getElementById("topbar"),
+      resetHome: document.getElementById("resetHome"),
+      homeSearchSlot: document.getElementById("homeSearchSlot"),
+      topbarSearchSlot: document.getElementById("topbarSearchSlot"),
+      searchComponent: document.getElementById("searchComponent"),
+      searchInput: document.getElementById("searchInput"),
+      searchClear: document.getElementById("searchClear"),
+      searchGo: document.getElementById("searchGo"),
+      resultsMenu: document.getElementById("resultsMenu"),
+      errorNote: document.getElementById("errorNote"),
+      heroTitle: document.getElementById("heroTitle"),
+      heroRandomChip: document.getElementById("heroRandomChip"),
+      randomBtn: document.getElementById("randomBtn"),
+      savedBtn: document.getElementById("savedBtn"),
+      savedBadge: document.getElementById("savedBadge"),
+      classicsGrid: document.getElementById("classicsGrid"),
+      filmBackdrop: document.getElementById("filmBackdrop"),
+      filmPoster: document.getElementById("filmPoster"),
+      filmTitle: document.getElementById("filmTitle"),
+      filmYear: document.getElementById("filmYear"),
+      filmByline: document.getElementById("filmByline"),
+      trackerLink: document.getElementById("trackerLink"),
+      trackerIcon: document.getElementById("trackerIcon"),
+      trackerLabel: document.getElementById("trackerLabel"),
+      shareLinkBtn: document.getElementById("shareLinkBtn"),
+      paletteStrip: document.getElementById("paletteStrip"),
+      filterTabs: document.getElementById("filterTabs"),
+      seasonSelect: document.getElementById("seasonSelect"),
+      frameCount: document.getElementById("frameCount"),
+      sortSelect: document.getElementById("sortSelect"),
+      downloadZipBtn: document.getElementById("downloadZipBtn"),
+      zipBtnLabel: document.getElementById("zipBtnLabel"),
+      framesGrid: document.getElementById("framesGrid"),
+      loadMoreWrap: document.getElementById("loadMoreWrap"),
+      loadMoreBtn: document.getElementById("loadMoreBtn"),
+      lightbox: document.getElementById("lightbox"),
+      lbInfo: document.getElementById("lbInfo"),
+      lbSaveBtn: document.getElementById("lbSaveBtn"),
+      lbSaveLabel: document.getElementById("lbSaveLabel"),
+      lbPaletteBtn: document.getElementById("lbPaletteBtn"),
+      lbPaletteLabel: document.getElementById("lbPaletteLabel"),
+      cropWrap: document.getElementById("cropWrap"),
+      lbCropBtn: document.getElementById("lbCropBtn"),
+      cropMenu: document.getElementById("cropMenu"),
+      lbDownload: document.getElementById("lbDownload"),
+      lbClose: document.getElementById("lbClose"),
+      lbImg: document.getElementById("lbImg"),
+      lbPrev: document.getElementById("lbPrev"),
+      lbNext: document.getElementById("lbNext"),
+      savedModal: document.getElementById("savedModal"),
+      savedModalSub: document.getElementById("savedModalSub"),
+      savedGrid: document.getElementById("savedGrid"),
+      savedZipBtn: document.getElementById("savedZipBtn"),
+      clearSavedBtn: document.getElementById("clearSavedBtn"),
+      closeSavedModal: document.getElementById("closeSavedModal"),
+      personModal: document.getElementById("personModal"),
+      personModalName: document.getElementById("personModalName"),
+      personModalRole: document.getElementById("personModalRole"),
+      personGrid: document.getElementById("personGrid"),
+      closePersonModal: document.getElementById("closePersonModal"),
+      toast: document.getElementById("toast"),
+      themeBtn: document.getElementById("themeBtn"),
+      themePopover: document.getElementById("themePopover"),
+      langBtn: document.getElementById("langBtn"),
+      langPopover: document.getElementById("langPopover"),
+      activeFlag: document.getElementById("activeFlag"),
+    };
+
+    document.querySelector(".flag-slot-en").innerHTML = FLAGS.en;
+    document.querySelector(".flag-slot-ar").innerHTML = FLAGS.ar;
+
+    let toastTimer;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => els.toast.classList.remove("show"), 2300);
+    }
+
+    function t(key) { return I18N[state.lang][key]; }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function slugify(str) {
+      return String(str || "framevault")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "framevault";
+    }
+
+    // ================= SAVED FRAMES STORAGE =================
+    function persistSavedFrames() {
+      try {
+        localStorage.setItem("fv_saved_frames_v1", JSON.stringify(state.savedFrames));
+      } catch {}
+      updateSavedBadge();
+    }
+
+    function isFrameSaved(filePath) {
+      return state.savedFrames.some((f) => f.file_path === filePath);
+    }
+
+    function toggleSaveFrame(frameObj) {
+      const idx = state.savedFrames.findIndex((f) => f.file_path === frameObj.file_path);
+      if (idx >= 0) {
+        state.savedFrames.splice(idx, 1);
+        persistSavedFrames();
+        showToast(t("savedRemoved"));
+        return false;
+      } else {
+        state.savedFrames.unshift({
+          file_path: frameObj.file_path,
+          width: frameObj.width || 1920,
+          height: frameObj.height || 1080,
+          epCode: frameObj.epCode || "",
+          isStill: Boolean(frameObj.isStill),
+          mediaId: frameObj.mediaId || state.currentItem?.id,
+          mediaType: frameObj.mediaType || state.currentType,
+          mediaTitle: frameObj.mediaTitle || state.currentItem?.title || state.currentItem?.name || "Frame",
+          mediaYear: frameObj.mediaYear || (state.currentItem?.release_date || state.currentItem?.first_air_date || "").slice(0, 4),
+          savedAt: Date.now(),
+        });
+        persistSavedFrames();
+        showToast(t("savedAdded"));
+        return true;
+      }
+    }
+
+    function updateSavedBadge() {
+      const count = state.savedFrames.length;
+      els.savedBadge.textContent = String(count);
+      els.savedBadge.classList.toggle("show", count > 0);
+    }
+
+    // ================= LANGUAGE ENGINE =================
+    function applyLanguage() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      els.activeFlag.innerHTML = FLAGS[state.lang];
+      els.heroTitle.innerHTML = t("heroHtml");
+      els.searchInput.placeholder = t("placeholder");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (typeof I18N[state.lang][key] === "string") {
+          el.textContent = I18N[state.lang][key];
+        }
+      });
+
+      document.querySelectorAll(".lang-option").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.lang === state.lang);
+      });
+
+      if (state.currentItem) {
+        updateTrackerButton();
+        renderByline();
+        renderFilterTabs();
+        renderSeasonOptions();
+        renderFrames();
+      }
+      if (els.savedModal.classList.contains("open")) {
+        renderSavedModal();
+      }
+    }
+
+    // ================= THEME & COLOR ENGINE =================
+    function rgbToHex(r, g, b) {
+      return "#" + [r, g, b].map((x) => x.toString(16).padStart(2, "0")).join("");
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+          case g: h = (b - r) / d + 2; break;
+          case b: h = (r - g) / d + 4; break;
+        }
+        h /= 6;
+      }
+      return [h * 360, s * 100, l * 100];
+    }
+
+    function hslToRgb(h, s, l) {
+      h /= 360; s /= 100; l /= 100;
+      let r, g, b;
+      if (s === 0) {
+        r = g = b = l;
+      } else {
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1;
+          if (t > 1) t -= 1;
+          if (t < 1 / 6) return p + (q - p) * 6 * t;
+          if (t < 1 / 2) return q;
+          if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1 / 3);
+        g = hue2rgb(p, q, h);
+        b = hue2rgb(p, q, h - 1 / 3);
+      }
+      return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+
+    function setThemeVars({ mode = "dark", bg, surf, elev, accent, rgb, text }) {
+      document.documentElement.dataset.mode = mode;
+      const root = document.documentElement.style;
+      root.setProperty("--bg", bg);
+      root.setProperty("--bg-surface", surf);
+      root.setProperty("--bg-elevated", elev);
+      root.setProperty("--accent", accent);
+      root.setProperty("--accent-rgb", rgb);
+      root.setProperty("--accent-soft", `rgba(${rgb}, ${mode === "light" ? "0.1" : "0.16"})`);
+      root.setProperty("--accent-glow", `rgba(${rgb}, 0.28)`);
+      root.setProperty("--tint-bg", `rgba(${rgb}, 0.08)`);
+      root.setProperty("--accent-text", text);
+    }
+
+    function applyHexAsTheme(hex) {
+      const r = parseInt(hex.slice(1, 3), 16);
+      const g = parseInt(hex.slice(3, 5), 16);
+      const b = parseInt(hex.slice(5, 7), 16);
+      const [h, s, l] = rgbToHsl(r, g, b);
+
+      const [bgR, bgG, bgB] = hslToRgb(h, Math.min(24, Math.max(10, s * 0.34)), 7.2);
+      const [sR, sG, sB] = hslToRgb(h, Math.min(22, Math.max(10, s * 0.3)), 11.2);
+      const [eR, eG, eB] = hslToRgb(h, Math.min(22, Math.max(10, s * 0.28)), 15);
+      const [aR, aG, aB] = hslToRgb(h, Math.min(82, Math.max(46, s + 12)), Math.min(68, Math.max(54, l + 8)));
+
+      const lum = (0.299 * aR + 0.587 * aG + 0.114 * aB) / 255;
+      setThemeVars({
+        mode: "dark",
+        bg: rgbToHex(bgR, bgG, bgB),
+        surf: rgbToHex(sR, sG, sB),
+        elev: rgbToHex(eR, eG, eB),
+        accent: rgbToHex(aR, aG, aB),
+        rgb: `${aR}, ${aG}, ${aB}`,
+        text: lum > 0.55 ? "#0b0e13" : "#ffffff",
+      });
+    }
+
+    function applySelectedThemeMode() {
+      document.querySelectorAll(".theme-dot").forEach((dot) => {
+        dot.classList.toggle("active", dot.dataset.theme === state.themeMode);
+      });
+      if (state.themeMode !== "auto" && THEME_PRESETS[state.themeMode]) {
+        setThemeVars(THEME_PRESETS[state.themeMode]);
+      } else {
+        setThemeVars(THEME_PRESETS.noir);
+      }
+    }
+
+    function extractPaletteFromImageElement(img, count = 5) {
+      try {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        const w = 96, h = 54;
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(img, 0, 0, w, h);
+        const data = ctx.getImageData(0, 0, w, h).data;
+
+        const buckets = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          const [, s, l] = rgbToHsl(r, g, b);
+          if (l < 8 || l > 92) continue;
+
+          const key = `${Math.round(r / 26) * 26},${Math.round(g / 26) * 26},${Math.round(b / 26) * 26}`;
+          const weight = 1 + s / 28;
+          const entry = buckets.get(key) || { r: 0, g: 0, b: 0, w: 0 };
+          entry.r += r * weight;
+          entry.g += g * weight;
+          entry.b += b * weight;
+          entry.w += weight;
+          buckets.set(key, entry);
+        }
+
+        const sorted = [...buckets.values()]
+          .map((c) => {
+            const r = Math.round(c.r / c.w);
+            const g = Math.round(c.g / c.w);
+            const b = Math.round(c.b / c.w);
+            const [hh, ss, ll] = rgbToHsl(r, g, b);
+            return { r, g, b, h: hh, s: ss, l: ll, score: c.w * (1 + ss / 36) };
+          })
+          .sort((a, b) => b.score - a.score);
+
+        const picked = [];
+        for (const c of sorted) {
+          const close = picked.some((p) => {
+            const dh = Math.min(Math.abs(p.h - c.h), 360 - Math.abs(p.h - c.h));
+            return dh < 24 && Math.abs(p.l - c.l) < 16;
+          });
+          if (!close) picked.push(c);
+          if (picked.length === count) break;
+        }
+        // Pad if needed from remaining buckets
+        for (const c of sorted) {
+          if (picked.length >= count) break;
+          if (!picked.includes(c)) picked.push(c);
+        }
+        return picked.length ? picked.map((c) => rgbToHex(c.r, c.g, c.b)) : ["#e5a93c", "#9ca3af", "#475569", "#27272a", "#18181b"];
+      } catch {
+        return ["#e5a93c", "#9ca3af", "#475569", "#27272a", "#18181b"];
+      }
+    }
+
+    function loadProxyImage(filePath, size = "w300") {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("Image load failed"));
+        img.src = `/api/image?size=${size}&cors=1&path=${encodeURIComponent(filePath)}`;
+      });
+    }
+
+    async function extractPalette(imgPath) {
+      try {
+        const img = await loadProxyImage(imgPath, "w300");
+        return extractPaletteFromImageElement(img, 5);
+      } catch {
+        return ["#e5a93c", "#9ca3af", "#475569", "#27272a", "#18181b"];
+      }
+    }
+
+    // ================= API & URL ROUTING =================
+    async function tmdbFetch(endpoint, params = {}) {
+      const qs = new URLSearchParams({ endpoint, ...params });
+      const res = await fetch(`/api/tmdb?${qs.toString()}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || data.status_message || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function syncUrl(type, id, season = null, replace = false) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.delete("movie");
+        url.searchParams.delete("tv");
+        url.searchParams.delete("s");
+        if (type && id) {
+          url.searchParams.set(type, String(id));
+          if (type === "tv" && season) url.searchParams.set("s", String(season));
+        }
+        if (replace) {
+          history.replaceState({ type, id, season }, "", url.toString());
+        } else {
+          history.pushState({ type, id, season }, "", url.toString());
+        }
+      } catch {}
+    }
+
+    async function openFromUrlParams() {
+      const params = new URLSearchParams(window.location.search);
+      const movieId = params.get("movie");
+      const tvId = params.get("tv");
+      const seasonParam = Number(params.get("s") || 0) || null;
+
+      if (movieId && /^\d+$/.test(movieId)) {
+        try {
+          const item = await tmdbFetch(`movie/${movieId}`, { language: "en-US" });
+          await selectMedia({ ...item, media_type: "movie" }, { pushHistory: false });
+          return true;
+        } catch {}
+      } else if (tvId && /^\d+$/.test(tvId)) {
+        try {
+          const item = await tmdbFetch(`tv/${tvId}`, { language: "en-US" });
+          await selectMedia({ ...item, media_type: "tv" }, { pushHistory: false, initialSeason: seasonParam });
+          return true;
+        } catch {}
+      }
+      return false;
+    }
+
+    // ================= ICONIC CLASSICS & RANDOM SHUFFLE =================
+    async function loadClassics(type = "movie") {
+      state.browseType = type;
+      document.querySelectorAll(".sec-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.browse === type);
+      });
+
+      if (state.classicsCache[type]) {
+        renderClassicsGrid(state.classicsCache[type], type);
+        return;
+      }
+
+      els.classicsGrid.innerHTML = Array.from({ length: 8 })
+        .map(() => `<div class="classic-skeleton"></div>`)
+        .join("");
+
+      const catalog = ICONIC_CATALOG[type] || [];
+      try {
+        const resolved = await Promise.all(
+          catalog.map(async (entry) => {
+            const params = { query: entry.query, include_adult: "false", language: "en-US" };
+            if (type === "movie") params.primary_release_year = entry.year;
+            else params.first_air_date_year = entry.year;
+
+            let data = await tmdbFetch(`search/${type}`, params).catch(() => null);
+            let list = data?.results || [];
+            if (!list.length) {
+              data = await tmdbFetch(`search/${type}`, { query: entry.query, language: "en-US" }).catch(() => null);
+              list = data?.results || [];
+            }
+
+            const targetLower = entry.query.toLowerCase();
+            const match =
+              list.find((r) => (r.title || r.name || "").toLowerCase() === targetLower && r.backdrop_path) ||
+              list.find((r) => r.backdrop_path) ||
+              list[0];
+
+            return match ? { ...match, media_type: type } : null;
+          })
+        );
+
+        const items = resolved.filter((m) => m && m.backdrop_path);
+        state.classicsCache[type] = items;
+
+        if (state.browseType === type) renderClassicsGrid(items, type);
+      } catch (err) {
+        els.classicsGrid.innerHTML = "";
+        els.errorNote.textContent = t("serverError")(err.message);
+        els.errorNote.classList.add("show");
+      }
+    }
+
+    function renderClassicsGrid(items, type) {
+      els.classicsGrid.innerHTML = "";
+      items.forEach((item) => {
+        const title = item.title || item.name;
+        const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+        const rating = item.vote_average ? `★ ${item.vote_average.toFixed(1)}` : "";
+
+        const card = document.createElement("article");
+        card.className = "classic-card";
+        card.innerHTML = `
+          <img loading="lazy" src="${IMG_BASE}w780${item.backdrop_path}" alt="${escapeHtml(title)}" />
+          <div class="classic-shade">
+            <div class="classic-title">${escapeHtml(title)}</div>
+            <div class="classic-sub">
+              <span>${year}</span>
+              <span class="classic-rating">${rating}</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener("click", () => selectMedia({ ...item, media_type: type }));
+        els.classicsGrid.appendChild(card);
+      });
+    }
+
+    async function openRandomClassic() {
+      const currentTitle = (state.currentItem?.title || state.currentItem?.name || "").toLowerCase();
+      const candidates = RANDOM_POOL.filter((c) => c.query.toLowerCase() !== currentTitle);
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      showToast(t("pickingRandom"));
+
+      try {
+        const params = { query: pick.query, language: "en-US" };
+        if (pick.type === "movie") params.primary_release_year = pick.year;
+        else params.first_air_date_year = pick.year;
+
+        const data = await tmdbFetch(`search/${pick.type}`, params);
+        const match = (data.results || []).find((r) => r.backdrop_path) || data.results?.[0];
+        if (match) {
+          await selectMedia({ ...match, media_type: pick.type });
+        }
+      } catch (err) {
+        showToast(t("serverError")(err.message));
+      }
+    }
+
+    // ================= SEARCH =================
+    async function runSearch(query, autoPick = false) {
+      const q = query.trim();
+      els.errorNote.classList.remove("show");
+
+      if (!q) {
+        els.resultsMenu.classList.remove("open");
+        state.searchResults = [];
+        state.activeIndex = -1;
+        return;
+      }
+
+      try {
+        const data = await tmdbFetch("search/multi", {
+          query: q,
+          include_adult: "false",
+          language: "en-US",
+        });
+
+        const results = (data.results || [])
+          .filter((r) => (r.media_type === "movie" || r.media_type === "tv") && (r.backdrop_path || r.poster_path))
+          .slice(0, 8);
+
+        state.searchResults = results;
+        state.activeIndex = results.length ? 0 : -1;
+
+        if (autoPick && results.length > 0) {
+          els.resultsMenu.classList.remove("open");
+          selectMedia(results[0]);
+          return;
+        }
+
+        if (results.length === 0) {
+          els.resultsMenu.innerHTML = `<div class="menu-empty">${t("noResults")}</div>`;
+          els.resultsMenu.classList.add("open");
+          return;
+        }
+
+        renderDropdown();
+        els.resultsMenu.classList.add("open");
+      } catch (err) {
+        els.errorNote.textContent = t("serverError")(err.message);
+        els.errorNote.classList.add("show");
+      }
+    }
+
+    function renderDropdown() {
+      els.resultsMenu.innerHTML = "";
+      state.searchResults.forEach((item, idx) => {
+        const title = item.title || item.name;
+        const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+        const typeLabel = item.media_type === "tv" ? t("series") : t("film");
+        const rating = item.vote_average ? `★ ${item.vote_average.toFixed(1)}` : "";
+        const poster = item.poster_path ? `${IMG_BASE}w154${item.poster_path}` : "";
+
+        const row = document.createElement("div");
+        row.className = "result-row" + (idx === state.activeIndex ? " active" : "");
+        row.innerHTML = `
+          <img class="result-poster" src="${poster}" alt="" onerror="this.style.visibility='hidden'" />
+          <div class="result-info">
+            <div class="result-title">${escapeHtml(title)}</div>
+            <div class="result-meta">
+              <span class="result-tag">${typeLabel}</span>
+              ${year ? `<span class="result-mono">${year}</span>` : ""}
+              ${rating ? `<span class="result-mono">${rating}</span>` : ""}
+            </div>
+          </div>
+        `;
+        row.addEventListener("mouseenter", () => {
+          state.activeIndex = idx;
+          highlightDropdownRow();
+        });
+        row.addEventListener("click", () => {
+          els.resultsMenu.classList.remove("open");
+          selectMedia(item);
+        });
+        els.resultsMenu.appendChild(row);
+      });
+    }
+
+    function highlightDropdownRow() {
+      els.resultsMenu.querySelectorAll(".result-row").forEach((el, i) => {
+        el.classList.toggle("active", i === state.activeIndex);
+      });
+    }
+
+    // ================= PERSON FILMOGRAPHY (DoP / DIRECTOR) =================
+    async function openPersonFilmography(person, roleType) {
+      els.personModalName.textContent = person.name;
+      els.personModalRole.textContent =
+        roleType === "dop"
+          ? t("filmographyRoleDop")
+          : roleType === "creator"
+          ? t("filmographyRoleCreator")
+          : t("filmographyRoleDir");
+
+      els.personGrid.innerHTML = Array.from({ length: 6 })
+        .map(() => `<div class="classic-skeleton"></div>`)
+        .join("");
+
+      els.personModal.classList.add("open");
+      els.personModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+
+      try {
+        const data = await tmdbFetch(`person/${person.id}/combined_credits`, { language: "en-US" });
+        const crew = data.crew || [];
+
+        const matchesJob = (c) => {
+          const job = (c.job || "").toLowerCase();
+          if (roleType === "dop") return job === "director of photography" || job === "cinematography";
+          if (roleType === "dir") return job === "director";
+          return job === "creator" || job === "executive producer" || job === "director" || job === "writer";
+        };
+
+        let works = crew.filter((c) => matchesJob(c) && c.backdrop_path && (c.media_type === "movie" || c.media_type === "tv"));
+        if (!works.length) {
+          works = crew.filter((c) => c.backdrop_path && (c.media_type === "movie" || c.media_type === "tv"));
+        }
+
+        // Deduplicate by media_type + id & sort by popularity / votes
+        const map = new Map();
+        works.forEach((w) => {
+          const key = `${w.media_type}_${w.id}`;
+          if (!map.has(key)) map.set(key, w);
+        });
+
+        const sorted = [...map.values()]
+          .sort((a, b) => ((b.vote_count || 0) * (b.vote_average || 1)) - ((a.vote_count || 0) * (a.vote_average || 1)))
+          .slice(0, 18);
+
+        if (!sorted.length) {
+          els.personGrid.innerHTML = `<div class="empty-msg">${t("filmographyEmpty")}</div>`;
+          return;
+        }
+
+        els.personGrid.innerHTML = "";
+        sorted.forEach((work) => {
+          const title = work.title || work.name;
+          const year = (work.release_date || work.first_air_date || "").slice(0, 4);
+          const rating = work.vote_average ? `★ ${work.vote_average.toFixed(1)}` : "";
+
+          const card = document.createElement("article");
+          card.className = "classic-card";
+          card.innerHTML = `
+            <img loading="lazy" src="${IMG_BASE}w780${work.backdrop_path}" alt="${escapeHtml(title)}" />
+            <div class="classic-shade">
+              <div class="classic-title">${escapeHtml(title)}</div>
+              <div class="classic-sub">
+                <span>${year}</span>
+                <span class="classic-rating">${rating}</span>
+              </div>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            closePersonModal();
+            selectMedia(work);
+          });
+          els.personGrid.appendChild(card);
+        });
+      } catch (err) {
+        els.personGrid.innerHTML = `<div class="empty-msg">${escapeHtml(t("serverError")(err.message))}</div>`;
+      }
+    }
+
+    function closePersonModal() {
+      els.personModal.classList.remove("open");
+      els.personModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    // ================= FILM / SERIES DETAIL VIEW =================
+    function updateTrackerButton() {
+      if (!state.currentItem) return;
+      if (state.currentType === "tv") {
+        els.trackerLink.href = `https://www.serializd.com/show/${state.currentItem.id}`;
+        els.trackerIcon.innerHTML = TRACKER_ICONS.serializd;
+        els.trackerLabel.textContent = t("serializd");
+      } else {
+        els.trackerLink.href = `https://letterboxd.com/tmdb/${state.currentItem.id}/`;
+        els.trackerIcon.innerHTML = TRACKER_ICONS.letterboxd;
+        els.trackerLabel.textContent = t("letterboxd");
+      }
+    }
+
+    function renderByline() {
+      els.filmByline.innerHTML = "";
+      const parts = [];
+
+      if (state.directors.length) {
+        const span = document.createElement("span");
+        const label = state.currentType === "tv" ? t("createdBy") : t("directedBy");
+        span.appendChild(document.createTextNode(`${label} `));
+        state.directors.forEach((p, idx) => {
+          if (idx > 0) span.appendChild(document.createTextNode(", "));
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "credit-chip";
+          btn.textContent = p.name;
+          btn.addEventListener("click", () =>
+            openPersonFilmography(p, state.currentType === "tv" ? "creator" : "dir")
+          );
+          span.appendChild(btn);
+        });
+        parts.push(span);
+      }
+
+      if (state.cinematographers.length) {
+        const span = document.createElement("span");
+        span.appendChild(document.createTextNode(`${t("shotBy")} `));
+        state.cinematographers.forEach((p, idx) => {
+          if (idx > 0) span.appendChild(document.createTextNode(", "));
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "credit-chip";
+          btn.textContent = p.name;
+          btn.addEventListener("click", () => openPersonFilmography(p, "dop"));
+          span.appendChild(btn);
+        });
+        parts.push(span);
+      }
+
+      if (state.currentItem?.vote_average) {
+        const score = document.createElement("span");
+        score.className = "film-score";
+        score.textContent = `★ ${state.currentItem.vote_average.toFixed(1)}`;
+        parts.push(score);
+      }
+
+      parts.forEach((node, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement("span");
+          sep.className = "byline-sep";
+          sep.textContent = "·";
+          els.filmByline.appendChild(sep);
+        }
+        els.filmByline.appendChild(node);
+      });
+    }
+
+    function renderFilterTabs() {
+      const tabs =
+        state.currentType === "tv"
+          ? [
+              { id: "episodes", label: t("tabEpisodeStills") },
+              { id: "backdrops", label: t("tabBackdrops") },
+            ]
+          : [
+              { id: "scenes", label: t("tabSceneFrames") },
+              { id: "4k", label: t("tab4k") },
+            ];
+
+      els.filterTabs.innerHTML = "";
+      tabs.forEach((tab) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tab-btn" + (state.activeTab === tab.id ? " active" : "");
+        btn.textContent = tab.label;
+        btn.addEventListener("click", () => {
+          state.activeTab = tab.id;
+          renderFilterTabs();
+          updateSeasonVisibility();
+          renderFrames();
+        });
+        els.filterTabs.appendChild(btn);
+      });
+    }
+
+    function updateSeasonVisibility() {
+      const showSeason = state.currentType === "tv" && state.activeTab === "episodes" && state.seasons.length > 0;
+      els.seasonSelect.style.display = showSeason ? "inline-block" : "none";
+      updateLoadMoreVisibility();
+    }
+
+    function renderSeasonOptions() {
+      if (state.currentType !== "tv" || !state.seasons.length) {
+        els.seasonSelect.style.display = "none";
+        return;
+      }
+      els.seasonSelect.innerHTML = "";
+      state.seasons.forEach((s) => {
+        const opt = document.createElement("option");
+        opt.value = String(s.season_number);
+        opt.textContent = t("seasonLabel")(s.season_number);
+        if (s.season_number === state.selectedSeason) opt.selected = true;
+        els.seasonSelect.appendChild(opt);
+      });
+      updateSeasonVisibility();
+    }
+
+    function updateLoadMoreVisibility() {
+      const hasMore =
+        state.currentType === "tv" &&
+        state.activeTab === "episodes" &&
+        state.loadedExtraEpCount < state.seasonEpisodes.length;
+      els.loadMoreWrap.classList.toggle("show", hasMore);
+    }
+
+    function triggerBlobDownload(blob, fileName) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function downloadFrame(filePath, index, epCode = "", customTitle = null) {
+      const slug = slugify(customTitle || state.currentItem?.title || state.currentItem?.name);
+      const suffix = epCode ? `-${epCode.toLowerCase()}` : "";
+      const fileName = `${slug}${suffix}-frame-${index + 1}.jpg`;
+      const url = `/api/image?size=original&path=${encodeURIComponent(filePath)}&download=1&name=${encodeURIComponent(fileName)}`;
+
+      showToast(t("downloading"));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // ================= PRO EXPORTS: PALETTE CARD, ASPECT CROP, ZIP =================
+    async function exportPaletteCard(frame) {
+      const btn = els.lbPaletteBtn;
+      const origText = t("paletteCard");
+      btn.disabled = true;
+      els.lbPaletteLabel.textContent = t("renderingCard");
+
+      try {
+        let img;
+        try {
+          img = await loadProxyImage(frame.file_path, "original");
+        } catch {
+          img = await loadProxyImage(frame.file_path, "w1280");
+        }
+
+        const palette = extractPaletteFromImageElement(img, 5);
+
+        const cardW = 1920;
+        const pad = 64;
+        const imgW = cardW - pad * 2;
+        const aspect = img.naturalWidth / Math.max(1, img.naturalHeight);
+        const imgH = Math.round(imgW / Math.min(2.45, Math.max(1.4, aspect)));
+        const swatchH = 92;
+        const footerH = 148;
+        const cardH = pad + imgH + 34 + swatchH + footerH;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = cardW;
+        canvas.height = cardH;
+        const ctx = canvas.getContext("2d");
+
+        // Matte cinema gallery backdrop
+        ctx.fillStyle = "#0b0c0f";
+        ctx.fillRect(0, 0, cardW, cardH);
+
+        // Subtle frame border
+        ctx.drawImage(img, pad, pad, imgW, imgH);
+        ctx.strokeStyle = "rgba(255,255,255,0.12)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(pad, pad, imgW, imgH);
+
+        // 5 Color Swatches Strip with HEX codes
+        const swY = pad + imgH + 34;
+        const gap = 16;
+        const swW = (imgW - gap * (palette.length - 1)) / palette.length;
+
+        palette.forEach((hex, i) => {
+          const x = pad + i * (swW + gap);
+          ctx.fillStyle = hex;
+          ctx.beginPath();
+          ctx.roundRect(x, swY, swW, swatchH - 28, 6);
+          ctx.fill();
+
+          ctx.strokeStyle = "rgba(255,255,255,0.12)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = "#9ca3af";
+          ctx.font = "500 22px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(hex.toUpperCase(), x + swW / 2, swY + swatchH - 2);
+        });
+
+        // Editorial Footer Metadata
+        const title = frame.mediaTitle || state.currentItem?.title || state.currentItem?.name || "FrameVault";
+        const year = frame.mediaYear || (state.currentItem?.release_date || state.currentItem?.first_air_date || "").slice(0, 4);
+        const epStr = frame.epCode ? `  ·  ${frame.epCode}` : "";
+        const footY = swY + swatchH + 62;
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#f3f4f6";
+        ctx.font = "700 40px 'Source Serif 4', Georgia, serif";
+        ctx.fillText(`${title}${year ? ` (${year})` : ""}${epStr}`, pad, footY);
+
+        const creditPieces = [];
+        if (state.directors.length && !frame.mediaTitle) {
+          creditPieces.push(`${state.currentType === "tv" ? "Created by" : "Dir."} ${state.directors.map((d) => d.name).join(", ")}`);
+        }
+        if (state.cinematographers.length && !frame.mediaTitle) {
+          creditPieces.push(`DoP ${state.cinematographers.map((d) => d.name).join(", ")}`);
+        }
+        if (creditPieces.length) {
+          ctx.fillStyle = "#9ca3af";
+          ctx.font = "500 23px 'Inter', sans-serif";
+          ctx.fillText(creditPieces.join("   ·   "), pad, footY + 38);
+        }
+
+        // Subtle Brand Signature on the Right
+        ctx.textAlign = "right";
+        ctx.fillStyle = "rgba(255,255,255,0.38)";
+        ctx.font = "700 22px 'Inter', sans-serif";
+        ctx.fillText("FRAMEVAULT", cardW - pad, footY - 4);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.font = "500 18px 'JetBrains Mono', monospace";
+        ctx.fillText(`${img.naturalWidth}×${img.naturalHeight}`, cardW - pad, footY + 28);
+
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/png"));
+        const slug = slugify(title);
+        const suffix = frame.epCode ? `-${frame.epCode.toLowerCase()}` : "";
+        triggerBlobDownload(blob, `${slug}${suffix}-palette-card.png`);
+        showToast(t("cardReady"));
+      } catch (err) {
+        showToast(t("serverError")(err.message));
+      } finally {
+        btn.disabled = false;
+        els.lbPaletteLabel.textContent = origText;
+      }
+    }
+
+    async function exportCroppedFrame(frame, ratioKey) {
+      const preset = CROP_PRESETS[ratioKey];
+      if (!preset) return;
+      els.cropMenu.classList.remove("open");
+      showToast(t("cropping"));
+
+      try {
+        let img;
+        try {
+          img = await loadProxyImage(frame.file_path, "original");
+        } catch {
+          img = await loadProxyImage(frame.file_path, "w1280");
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = preset.w;
+        canvas.height = preset.h;
+        const ctx = canvas.getContext("2d");
+
+        // Center-crop math (object-fit: cover)
+        const srcRatio = img.naturalWidth / img.naturalHeight;
+        const dstRatio = preset.w / preset.h;
+        let sx = 0, sy = 0, sw = img.naturalWidth, sh = img.naturalHeight;
+
+        if (srcRatio > dstRatio) {
+          sw = img.naturalHeight * dstRatio;
+          sx = (img.naturalWidth - sw) / 2;
+        } else {
+          sh = img.naturalWidth / dstRatio;
+          sy = (img.naturalHeight - sh) / 2;
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, preset.w, preset.h);
+
+        const blob = await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.95));
+        const slug = slugify(frame.mediaTitle || state.currentItem?.title || state.currentItem?.name);
+        const suffix = frame.epCode ? `-${frame.epCode.toLowerCase()}` : "";
+        triggerBlobDownload(blob, `${slug}${suffix}-${preset.tag}.jpg`);
+        showToast(t("cropReady")(ratioKey));
+      } catch (err) {
+        showToast(t("serverError")(err.message));
+      }
+    }
+
+    async function downloadFramesAsZip(framesList, zipBaseName, buttonEl, labelEl) {
+      if (!window.JSZip) {
+        showToast("JSZip still loading, try again in a second.");
+        return;
+      }
+      const batch = framesList.slice(0, 10);
+      if (!batch.length) return;
+
+      const origText = labelEl ? labelEl.textContent : buttonEl.textContent;
+      buttonEl.disabled = true;
+
+      try {
+        const zip = new window.JSZip();
+        let done = 0;
+
+        for (let i = 0; i < batch.length; i++) {
+          const f = batch[i];
+          const progressText = t("zipPacking")(i + 1, batch.length);
+          if (labelEl) labelEl.textContent = progressText;
+          else buttonEl.textContent = progressText;
+
+          const res = await fetch(`/api/image?size=original&cors=1&path=${encodeURIComponent(f.file_path)}`);
+          if (res.ok) {
+            const blob = await res.blob();
+            const prefix = slugify(f.mediaTitle || zipBaseName);
+            const ep = f.epCode ? `-${f.epCode.toLowerCase()}` : "";
+            zip.file(`${prefix}${ep}-${pad2(i + 1)}.jpg`, blob);
+            done += 1;
+          }
+        }
+
+        if (done === 0) throw new Error("No frames could be downloaded.");
+        const zipBlob = await zip.generateAsync({ type: "blob" });
+        triggerBlobDownload(zipBlob, `${slugify(zipBaseName)}-frames.zip`);
+        showToast(t("zipDone"));
+      } catch (err) {
+        showToast(t("serverError")(err.message));
+      } finally {
+        buttonEl.disabled = false;
+        if (labelEl) labelEl.textContent = origText;
+        else buttonEl.textContent = origText;
+      }
+    }
+
+    // ================= SEASON & EPISODE STILLS =================
+    async function loadSeasonFrames(tvId, seasonNum, updateUrl = false) {
+      state.selectedSeason = seasonNum;
+      if (updateUrl) syncUrl("tv", tvId, seasonNum, true);
+
+      state.episodeFrames = [];
+      state.seasonEpisodes = [];
+      state.loadedExtraEpCount = 0;
+      els.loadMoreWrap.classList.remove("show");
+
+      els.frameCount.textContent = "";
+      els.framesGrid.innerHTML = Array.from({ length: 9 })
+        .map(() => `<div class="skeleton"></div>`)
+        .join("");
+
+      try {
+        const seasonData = await tmdbFetch(`tv/${tvId}/season/${seasonNum}`, { language: "en-US" });
+        const episodes = (seasonData.episodes || []).filter((ep) => ep.still_path);
+        state.seasonEpisodes = episodes;
+
+        const seen = new Set();
+        const initialFrames = [];
+        episodes.forEach((ep, idx) => {
+          if (ep.still_path && !seen.has(ep.still_path)) {
+            seen.add(ep.still_path);
+            initialFrames.push({
+              file_path: ep.still_path,
+              width: 1920,
+              height: 1080,
+              vote_average: ep.vote_average || 0,
+              vote_count: ep.vote_count || 0,
+              epCode: `S${pad2(seasonNum)}E${pad2(ep.episode_number)}`,
+              epName: ep.name || "",
+              order: idx * 100,
+              isStill: true,
+            });
+          }
+        });
+
+        state.episodeFrames = initialFrames;
+        if (state.activeTab === "episodes") renderFrames();
+
+        await fetchExtraEpisodeStills(tvId, seasonNum, 6, seen);
+      } catch (err) {
+        els.framesGrid.innerHTML = `<div class="empty-msg">${escapeHtml(t("serverError")(err.message))}</div>`;
+      }
+    }
+
+    async function fetchExtraEpisodeStills(tvId, seasonNum, batchSize = 6, existingSet = null) {
+      const seen = existingSet || new Set(state.episodeFrames.map((f) => f.file_path));
+      const start = state.loadedExtraEpCount;
+      const slice = state.seasonEpisodes.slice(start, start + batchSize);
+      if (!slice.length) {
+        updateLoadMoreVisibility();
+        return;
+      }
+
+      const currentItemId = state.currentItem?.id;
+      const currentSeason = state.selectedSeason;
+
+      const results = await Promise.all(
+        slice.map((ep) =>
+          tmdbFetch(`tv/${tvId}/season/${seasonNum}/episode/${ep.episode_number}/images`)
+            .then((data) => ({ ep, stills: data.stills || [] }))
+            .catch(() => ({ ep, stills: [] }))
+        )
+      );
+
+      if (state.currentItem?.id !== currentItemId || state.selectedSeason !== currentSeason) return;
+
+      const existingMap = new Map(state.episodeFrames.map((f) => [f.file_path, f]));
+
+      results.forEach(({ ep, stills }) => {
+        const epOrderBase = (ep.episode_number || 1) * 100;
+        const epCode = `S${pad2(seasonNum)}E${pad2(ep.episode_number)}`;
+
+        stills.forEach((st, sIdx) => {
+          if (!st.file_path) return;
+          if (existingMap.has(st.file_path)) {
+            const target = existingMap.get(st.file_path);
+            target.width = st.width || target.width;
+            target.height = st.height || target.height;
+            target.vote_average = st.vote_average || target.vote_average;
+            return;
+          }
+          if (!seen.has(st.file_path)) {
+            seen.add(st.file_path);
+            const item = {
+              file_path: st.file_path,
+              width: st.width || 1920,
+              height: st.height || 1080,
+              vote_average: st.vote_average || 0,
+              vote_count: st.vote_count || 0,
+              epCode,
+              epName: ep.name || "",
+              order: epOrderBase + sIdx + 1,
+              isStill: true,
+            };
+            state.episodeFrames.push(item);
+            existingMap.set(st.file_path, item);
+          }
+        });
+      });
+
+      state.loadedExtraEpCount = start + slice.length;
+      updateLoadMoreVisibility();
+      if (state.activeTab === "episodes") renderFrames();
+    }
+
+    async function selectMedia(item, options = {}) {
+      const { pushHistory = true, initialSeason = null } = options;
+
+      state.currentItem = item;
+      state.currentType = item.media_type === "tv" ? "tv" : "movie";
+      state.directors = [];
+      state.cinematographers = [];
+      state.seasons = [];
+      state.episodeFrames = [];
+      state.cleanBackdrops = [];
+      state.activeTab = state.currentType === "tv" ? "episodes" : "scenes";
+      state.sort = state.currentType === "tv" ? "order" : "resolution";
+      els.sortSelect.value = state.sort;
+
+      const type = state.currentType;
+      const title = item.title || item.name;
+      const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+
+      if (pushHistory) {
+        syncUrl(type, item.id, type === "tv" ? (initialSeason || 1) : null, false);
+      }
+
+      document.title = `${title}${year ? ` (${year})` : ""} — FrameVault`;
+
+      if (els.searchComponent.parentElement !== els.topbarSearchSlot) {
+        els.topbarSearchSlot.appendChild(els.searchComponent);
+      }
+      document.body.classList.add("has-film");
+      els.searchInput.value = title;
+      els.searchClear.classList.add("visible");
+      els.searchInput.blur();
+      window.scrollTo({ top: 0, behavior: "instant" });
+
+      els.filmTitle.textContent = title;
+      els.filmYear.textContent = year;
+      els.filmByline.innerHTML = "";
+      els.filmPoster.src = item.poster_path ? `${IMG_BASE}w342${item.poster_path}` : "";
+      els.paletteStrip.innerHTML = "";
+      els.loadMoreWrap.classList.remove("show");
+
+      updateTrackerButton();
+      renderByline();
+      renderFilterTabs();
+
+      els.filmBackdrop.classList.remove("loaded");
+      if (item.backdrop_path) {
+        els.filmBackdrop.onload = () => els.filmBackdrop.classList.add("loaded");
+        els.filmBackdrop.src = `${IMG_BASE}w1280${item.backdrop_path}`;
+      } else {
+        els.filmBackdrop.removeAttribute("src");
+      }
+
+      els.frameCount.textContent = "";
+      els.framesGrid.innerHTML = Array.from({ length: 9 })
+        .map(() => `<div class="skeleton"></div>`)
+        .join("");
+
+      try {
+        const creditsParam = type === "tv" ? "aggregate_credits,credits" : "credits";
+        const [imgData, details] = await Promise.all([
+          tmdbFetch(`${type}/${item.id}/images`, { include_image_language: "null" }),
+          tmdbFetch(`${type}/${item.id}`, { append_to_response: creditsParam, language: "en-US" }).catch(() => null),
+        ]);
+
+        if (details) {
+          state.currentItem = { ...item, ...details, media_type: type };
+
+          if (type === "movie") {
+            const crew = details.credits?.crew || [];
+            const dirs = [];
+            const dops = [];
+            const seenD = new Set(), seenC = new Set();
+
+            crew.forEach((c) => {
+              if (c.job === "Director" && !seenD.has(c.id)) {
+                seenD.add(c.id);
+                dirs.push({ id: c.id, name: c.name });
+              }
+              if ((c.job === "Director of Photography" || c.job === "Cinematography") && !seenC.has(c.id)) {
+                seenC.add(c.id);
+                dops.push({ id: c.id, name: c.name });
+              }
+            });
+            state.directors = dirs.slice(0, 2);
+            state.cinematographers = dops.slice(0, 2);
+          } else {
+            state.directors = (details.created_by || []).slice(0, 2).map((c) => ({ id: c.id, name: c.name }));
+            const aggCrew = details.aggregate_credits?.crew || [];
+            const regCrew = details.credits?.crew || [];
+            const dops = [];
+            const seenC = new Set();
+
+            aggCrew.forEach((c) => {
+              const jobs = (c.jobs || []).map((j) => (j.job || "").toLowerCase());
+              if (jobs.some((j) => j === "director of photography" || j === "cinematography") && !seenC.has(c.id)) {
+                seenC.add(c.id);
+                dops.push({ id: c.id, name: c.name });
+              }
+            });
+            if (!dops.length) {
+              regCrew.forEach((c) => {
+                if ((c.job === "Director of Photography" || c.job === "Cinematography") && !seenC.has(c.id)) {
+                  seenC.add(c.id);
+                  dops.push({ id: c.id, name: c.name });
+                }
+              });
+            }
+            state.cinematographers = dops.slice(0, 2);
+          }
+
+          renderByline();
+        }
+
+        const rawBackdrops = (imgData.backdrops || [])
+          .filter((b) => b.iso_639_1 === null && (b.aspect_ratio || 1.77) >= 1.6)
+          .map((b, idx) => ({ ...b, order: idx, isStill: false }));
+
+        if (type === "movie" && rawBackdrops.length > 6 && item.backdrop_path) {
+          const nonPrimary = rawBackdrops.filter((b) => b.file_path !== item.backdrop_path);
+          const primary = rawBackdrops.filter((b) => b.file_path === item.backdrop_path);
+          state.cleanBackdrops = [...nonPrimary, ...primary];
+        } else {
+          state.cleanBackdrops = rawBackdrops;
+        }
+
+        const heroPath = rawBackdrops[0]?.file_path || item.backdrop_path;
+
+        if (heroPath) {
+          if (!item.backdrop_path || heroPath !== item.backdrop_path) {
+            els.filmBackdrop.onload = () => els.filmBackdrop.classList.add("loaded");
+            els.filmBackdrop.src = `${IMG_BASE}w1280${heroPath}`;
+          }
+          const palette = await extractPalette(heroPath);
+          renderPaletteStrip(palette);
+          if (state.themeMode === "auto" && palette[0]) {
+            applyHexAsTheme(palette[0]);
+          }
+        }
+
+        if (type === "tv") {
+          const validSeasons = (details?.seasons || []).filter(
+            (s) => s.season_number > 0 && (s.episode_count || 0) > 0
+          );
+          state.seasons = validSeasons.length
+            ? validSeasons
+            : (details?.seasons || []).filter((s) => (s.episode_count || 0) > 0);
+
+          if (state.seasons.length > 0) {
+            const matchSeason = initialSeason && state.seasons.some((s) => s.season_number === initialSeason)
+              ? initialSeason
+              : state.seasons[0].season_number;
+            state.selectedSeason = matchSeason;
+            renderSeasonOptions();
+            await loadSeasonFrames(item.id, state.selectedSeason, false);
+          } else {
+            state.activeTab = "backdrops";
+            renderFilterTabs();
+            renderFrames();
+          }
+        } else {
+          els.seasonSelect.style.display = "none";
+          renderFrames();
+        }
+      } catch (err) {
+        els.framesGrid.innerHTML = `<div class="empty-msg">${escapeHtml(t("serverError")(err.message))}</div>`;
+      }
+    }
+
+    function renderPaletteStrip(palette) {
+      els.paletteStrip.innerHTML = "";
+      palette.forEach((hex) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "palette-swatch";
+        btn.style.background = hex;
+        btn.title = `${hex.toUpperCase()} — Click to copy & tint`;
+        btn.addEventListener("click", () => {
+          navigator.clipboard?.writeText(hex.toUpperCase());
+          applyHexAsTheme(hex);
+          showToast(t("copied")(hex.toUpperCase()));
+        });
+        els.paletteStrip.appendChild(btn);
+      });
+    }
+
+    function renderFrames() {
+      let list = [];
+
+      if (state.currentType === "tv") {
+        list = state.activeTab === "episodes" ? [...state.episodeFrames] : [...state.cleanBackdrops];
+      } else {
+        list = [...state.cleanBackdrops];
+        if (state.activeTab === "4k") {
+          list = list.filter((f) => (f.width || 0) >= 2560);
+        }
+      }
+
+      if (state.sort === "resolution") {
+        list.sort((a, b) => ((b.width || 0) * (b.height || 0)) - ((a.width || 0) * (a.height || 0)) || (b.vote_average || 0) - (a.vote_average || 0));
+      } else if (state.sort === "rating") {
+        list.sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0) || (b.vote_count || 0) - (a.vote_count || 0));
+      } else {
+        list.sort((a, b) => (a.order || 0) - (b.order || 0));
+      }
+
+      state.filteredFrames = list;
+      els.frameCount.textContent = t("framesUnit")(list.length);
+      els.downloadZipBtn.style.display = list.length > 0 ? "inline-flex" : "none";
+
+      if (list.length === 0) {
+        els.framesGrid.innerHTML = `<div class="empty-msg">${t("emptyFrames")}</div>`;
+        return;
+      }
+
+      els.framesGrid.innerHTML = "";
+      list.forEach((frame, idx) => {
+        const w = frame.width || 1920;
+        const h = frame.height || 1080;
+        const tag = w >= 3800 ? "4K" : w >= 2500 ? "2K" : w >= 1900 ? "FHD" : "HD";
+        const thumbSize = frame.isStill ? "w500" : "w780";
+        const saved = isFrameSaved(frame.file_path);
+
+        const card = document.createElement("div");
+        card.className = "frame-item" + (saved ? " is-saved" : "");
+        card.innerHTML = `
+          <img loading="lazy" src="${IMG_BASE}${thumbSize}${frame.file_path}" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${IMG_BASE}original${frame.file_path}'}" />
+          <span class="saved-corner-dot" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>
+          </span>
+          <div class="frame-hover">
+            <div class="frame-top-meta">
+              ${frame.epCode ? `<span class="ep-pill" title="${escapeHtml(frame.epName || "")}">${frame.epCode}</span>` : `<span></span>`}
+              <button class="frame-save-btn ${saved ? "saved" : ""}" type="button" title="Save frame" aria-label="Save frame">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="${saved ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="frame-bottom-bar">
+              <span class="frame-spec">${tag} · ${w}×${h}</span>
+              <button class="frame-dl" type="button">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>${t("download")}</span>
+              </button>
+            </div>
+          </div>
+        `;
+
+        const saveBtn = card.querySelector(".frame-save-btn");
+        saveBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const nowSaved = toggleSaveFrame(frame);
+          card.classList.toggle("is-saved", nowSaved);
+          saveBtn.classList.toggle("saved", nowSaved);
+          saveBtn.querySelector("svg").setAttribute("fill", nowSaved ? "currentColor" : "none");
+        });
+
+        card.querySelector(".frame-dl").addEventListener("click", (e) => {
+          e.stopPropagation();
+          downloadFrame(frame.file_path, idx, frame.epCode || "");
+        });
+
+        card.addEventListener("click", () => openLightbox(idx, "gallery"));
+        els.framesGrid.appendChild(card);
+      });
+    }
+
+    // ================= SAVED VAULT MODAL =================
+    function openSavedModal() {
+      renderSavedModal();
+      els.savedModal.classList.add("open");
+      els.savedModal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeSavedModal() {
+      els.savedModal.classList.remove("open");
+      els.savedModal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    function renderSavedModal() {
+      const list = state.savedFrames;
+      els.savedModalSub.textContent = t("savedCountSub")(list.length);
+      els.savedZipBtn.style.display = list.length ? "inline-flex" : "none";
+      els.clearSavedBtn.style.display = list.length ? "inline-flex" : "none";
+
+      if (!list.length) {
+        els.savedGrid.innerHTML = `<div class="empty-msg">${t("savedEmpty")}</div>`;
+        return;
+      }
+
+      els.savedGrid.innerHTML = "";
+      list.forEach((f, idx) => {
+        const thumbSize = f.isStill ? "w500" : "w780";
+        const card = document.createElement("div");
+        card.className = "frame-item";
+        card.innerHTML = `
+          <img loading="lazy" src="${IMG_BASE}${thumbSize}${f.file_path}" alt="" onerror="if(!this.dataset.fb){this.dataset.fb=1;this.src='${IMG_BASE}original${f.file_path}'}" />
+          <div class="saved-card-meta">
+            <div>
+              <div class="saved-card-title">${escapeHtml(f.mediaTitle || "Frame")}</div>
+              <div class="saved-card-sub">${f.epCode ? `${f.epCode} · ` : ""}${f.mediaYear || ""}</div>
+            </div>
+            <div class="saved-card-actions">
+              <button class="mini-icon-btn act-open" type="button" title="Open work">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </button>
+              <button class="mini-icon-btn act-dl" type="button" title="Download">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              </button>
+              <button class="mini-icon-btn act-rm" type="button" title="Remove">✕</button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector(".act-open").addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (f.mediaId && f.mediaType) {
+            closeSavedModal();
+            try {
+              const item = await tmdbFetch(`${f.mediaType}/${f.mediaId}`, { language: "en-US" });
+              selectMedia({ ...item, media_type: f.mediaType });
+            } catch {}
+          }
+        });
+
+        card.querySelector(".act-dl").addEventListener("click", (e) => {
+          e.stopPropagation();
+          downloadFrame(f.file_path, idx, f.epCode || "", f.mediaTitle);
+        });
+
+        card.querySelector(".act-rm").addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSaveFrame(f);
+          renderSavedModal();
+          if (state.currentItem) renderFrames();
+        });
+
+        card.addEventListener("click", () => openLightbox(idx, "saved"));
+        els.savedGrid.appendChild(card);
+      });
+    }
+
+    // ================= LIGHTBOX =================
+    function getActiveLightboxList() {
+      return state.lightboxSource === "saved" ? state.savedFrames : state.filteredFrames;
+    }
+
+    function openLightbox(index, source = "gallery") {
+      state.lightboxSource = source;
+      state.lightboxIndex = index;
+      updateLightbox();
+      els.lightbox.classList.add("open");
+      els.lightbox.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      els.cropMenu.classList.remove("open");
+      els.lightbox.classList.remove("open");
+      els.lightbox.setAttribute("aria-hidden", "true");
+      if (!els.savedModal.classList.contains("open") && !els.personModal.classList.contains("open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function updateLightbox() {
+      const list = getActiveLightboxList();
+      const f = list[state.lightboxIndex];
+      if (!f) return;
+
+      els.lbImg.src = `${IMG_BASE}original${f.file_path}`;
+      const epStr = f.epCode ? `${f.epCode}  ·  ` : "";
+      const titleStr = state.lightboxSource === "saved" && f.mediaTitle ? `${f.mediaTitle}  ·  ` : "";
+      els.lbInfo.textContent = `${titleStr}${epStr}${state.lightboxIndex + 1} / ${list.length}  ·  ${f.width || 1920}×${f.height || 1080}`;
+
+      const saved = isFrameSaved(f.file_path);
+      els.lbSaveBtn.classList.toggle("saved", saved);
+      els.lbSaveBtn.querySelector("svg").setAttribute("fill", saved ? "currentColor" : "none");
+      els.lbSaveLabel.textContent = saved ? t("savedFrame") : t("saveFrame");
+    }
+
+    els.lbSaveBtn.addEventListener("click", () => {
+      const list = getActiveLightboxList();
+      const f = list[state.lightboxIndex];
+      if (!f) return;
+      toggleSaveFrame(f);
+      if (state.lightboxSource === "saved") {
+        renderSavedModal();
+        if (!state.savedFrames.length) {
+          closeLightbox();
+          return;
+        }
+        state.lightboxIndex = Math.min(state.lightboxIndex, state.savedFrames.length - 1);
+      }
+      if (state.currentItem) renderFrames();
+      updateLightbox();
+    });
+
+    els.lbPaletteBtn.addEventListener("click", () => {
+      const f = getActiveLightboxList()[state.lightboxIndex];
+      if (f) exportPaletteCard(f);
+    });
+
+    els.lbCropBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      els.cropMenu.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".crop-opt").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        const f = getActiveLightboxList()[state.lightboxIndex];
+        if (f) exportCroppedFrame(f, opt.dataset.crop);
+      });
+    });
+
+    els.lbDownload.addEventListener("click", () => {
+      const f = getActiveLightboxList()[state.lightboxIndex];
+      if (f) downloadFrame(f.file_path, state.lightboxIndex, f.epCode || "", f.mediaTitle || null);
+    });
+
+    els.lbClose.addEventListener("click", closeLightbox);
+    els.lbPrev.addEventListener("click", () => {
+      const list = getActiveLightboxList();
+      if (!list.length) return;
+      state.lightboxIndex = (state.lightboxIndex - 1 + list.length) % list.length;
+      updateLightbox();
+    });
+    els.lbNext.addEventListener("click", () => {
+      const list = getActiveLightboxList();
+      if (!list.length) return;
+      state.lightboxIndex = (state.lightboxIndex + 1) % list.length;
+      updateLightbox();
+    });
+    els.lightbox.addEventListener("click", (e) => {
+      if (e.target === els.lightbox) closeLightbox();
+    });
+
+    // ================= INTERACTIONS =================
+    els.searchInput.addEventListener("input", () => {
+      const val = els.searchInput.value;
+      els.searchClear.classList.toggle("visible", val.length > 0);
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(() => runSearch(val, false), 220);
+    });
+
+    els.searchInput.addEventListener("focus", () => {
+      if (els.searchInput.value.trim() && state.searchResults.length > 0) {
+        els.resultsMenu.classList.add("open");
+      }
+    });
+
+    els.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" && state.searchResults.length) {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex + 1) % state.searchResults.length;
+        highlightDropdownRow();
+      } else if (e.key === "ArrowUp" && state.searchResults.length) {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex - 1 + state.searchResults.length) % state.searchResults.length;
+        highlightDropdownRow();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        clearTimeout(state.searchTimer);
+        if (els.resultsMenu.classList.contains("open") && state.activeIndex >= 0 && state.searchResults[state.activeIndex]) {
+          els.resultsMenu.classList.remove("open");
+          selectMedia(state.searchResults[state.activeIndex]);
+        } else {
+          runSearch(els.searchInput.value, true);
+        }
+      } else if (e.key === "Escape") {
+        els.resultsMenu.classList.remove("open");
+      }
+    });
+
+    els.searchGo.addEventListener("click", () => runSearch(els.searchInput.value, true));
+
+    els.searchClear.addEventListener("click", () => {
+      els.searchInput.value = "";
+      els.searchClear.classList.remove("visible");
+      els.resultsMenu.classList.remove("open");
+      state.searchResults = [];
+      els.searchInput.focus();
+    });
+
+    document.querySelectorAll(".quick-chip[data-query]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        els.searchInput.value = btn.dataset.query;
+        els.searchClear.classList.add("visible");
+        runSearch(btn.dataset.query, true);
+      });
+    });
+
+    els.randomBtn.addEventListener("click", openRandomClassic);
+    els.heroRandomChip.addEventListener("click", openRandomClassic);
+
+    els.savedBtn.addEventListener("click", openSavedModal);
+    els.closeSavedModal.addEventListener("click", closeSavedModal);
+    els.savedModal.addEventListener("click", (e) => {
+      if (e.target === els.savedModal) closeSavedModal();
+    });
+
+    els.savedZipBtn.addEventListener("click", () => {
+      downloadFramesAsZip(state.savedFrames, "framevault-saved", els.savedZipBtn, null);
+    });
+
+    els.clearSavedBtn.addEventListener("click", () => {
+      state.savedFrames = [];
+      persistSavedFrames();
+      renderSavedModal();
+      if (state.currentItem) renderFrames();
+    });
+
+    els.closePersonModal.addEventListener("click", closePersonModal);
+    els.personModal.addEventListener("click", (e) => {
+      if (e.target === els.personModal) closePersonModal();
+    });
+
+    els.shareLinkBtn.addEventListener("click", async () => {
+      const shareUrl = window.location.href;
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast(t("linkCopied"));
+      } catch {
+        showToast(shareUrl);
+      }
+    });
+
+    els.downloadZipBtn.addEventListener("click", () => {
+      const base = state.currentItem?.title || state.currentItem?.name || "framevault";
+      downloadFramesAsZip(state.filteredFrames, base, els.downloadZipBtn, els.zipBtnLabel);
+    });
+
+    document.querySelectorAll(".sec-tab").forEach((btn) => {
+      btn.addEventListener("click", () => loadClassics(btn.dataset.browse));
+    });
+
+    els.seasonSelect.addEventListener("change", () => {
+      const sNum = Number(els.seasonSelect.value);
+      if (state.currentItem && !Number.isNaN(sNum)) {
+        loadSeasonFrames(state.currentItem.id, sNum, true);
+      }
+    });
+
+    els.loadMoreBtn.addEventListener("click", async () => {
+      if (!state.currentItem) return;
+      els.loadMoreBtn.disabled = true;
+      els.loadMoreBtn.textContent = t("loadingMore");
+      await fetchExtraEpisodeStills(state.currentItem.id, state.selectedSeason, 8);
+      els.loadMoreBtn.disabled = false;
+      els.loadMoreBtn.textContent = t("loadMoreStills");
+    });
+
+    els.sortSelect.addEventListener("change", () => {
+      state.sort = els.sortSelect.value;
+      renderFrames();
+    });
+
+    els.themeBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      els.langPopover.classList.remove("open");
+      els.themePopover.classList.toggle("open");
+    });
+
+    els.langBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      els.themePopover.classList.remove("open");
+      els.langPopover.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".theme-dot").forEach((dot) => {
+      dot.addEventListener("click", () => {
+        state.themeMode = dot.dataset.theme;
+        localStorage.setItem("fv_theme_v3", state.themeMode);
+        els.themePopover.classList.remove("open");
+        applySelectedThemeMode();
+
+        if (state.themeMode === "auto" && state.currentItem?.backdrop_path) {
+          extractPalette(state.currentItem.backdrop_path).then((p) => p[0] && applyHexAsTheme(p[0]));
+        }
+      });
+    });
+
+    document.querySelectorAll(".lang-option").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.lang = btn.dataset.lang;
+        localStorage.setItem("fv_lang_v3", state.lang);
+        els.langPopover.classList.remove("open");
+        applyLanguage();
+      });
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#searchComponent")) els.resultsMenu.classList.remove("open");
+      if (!e.target.closest("#themeWrap")) els.themePopover.classList.remove("open");
+      if (!e.target.closest("#langWrap")) els.langPopover.classList.remove("open");
+      if (!e.target.closest("#cropWrap")) els.cropMenu.classList.remove("open");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (els.lightbox.classList.contains("open")) {
+        if (e.key === "Escape") closeLightbox();
+        if (e.key === "ArrowLeft") els.lbPrev.click();
+        if (e.key === "ArrowRight") els.lbNext.click();
+        return;
+      }
+      if (e.key === "Escape") {
+        if (els.savedModal.classList.contains("open")) closeSavedModal();
+        if (els.personModal.classList.contains("open")) closePersonModal();
+        return;
+      }
+      if (e.key === "/" && document.activeElement !== els.searchInput) {
+        e.preventDefault();
+        els.searchInput.focus();
+        els.searchInput.select();
+      }
+    });
+
+    function returnHome(pushHistory = true) {
+      document.body.classList.remove("has-film");
+      document.title = "FrameVault — Cinema in Every Frame";
+      els.homeSearchSlot.appendChild(els.searchComponent);
+      els.searchInput.value = "";
+      els.searchClear.classList.remove("visible");
+      els.resultsMenu.classList.remove("open");
+      state.currentItem = null;
+      state.searchResults = [];
+      applySelectedThemeMode();
+      if (pushHistory) syncUrl(null, null, null, false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    els.resetHome.addEventListener("click", () => returnHome(true));
+
+    window.addEventListener("popstate", async () => {
+      const opened = await openFromUrlParams();
+      if (!opened) returnHome(false);
+    });
+
+    window.addEventListener("scroll", () => {
+      els.topbar.classList.toggle("solid", window.scrollY > 36);
+    }, { passive: true });
+
+    document.getElementById("footerEmailBtn")?.addEventListener("click", () => {
+      navigator.clipboard?.writeText("poiuyt558800@gmail.com");
+      showToast(t("emailCopied"));
+    });
+
+    // ================= INIT =================
+    updateSavedBadge();
+    applySelectedThemeMode();
+    applyLanguage();
+    loadClassics("movie");
+    openFromUrlParams();
+  </script>
+</body>
+</html>
