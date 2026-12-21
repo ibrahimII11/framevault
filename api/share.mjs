@@ -48,10 +48,12 @@ export async function GET(request) {
           const imgPart = IMG_RE.test(img) ? `&img=${encodeURIComponent(img)}` : "";
           ogImage = `${origin}/api/og-card?${type}=${id}${imgPart}&c=${encodeURIComponent(colors)}`;
         } else {
-          title = `${fullTitle} — FrameVault`;
-          desc = `Explore 4K frames & color palettes from ${fullTitle} on FrameVault.`;
-          if (data.backdrop_path) {
-            ogImage = `https://image.tmdb.org/t/p/w1280${data.backdrop_path}`;
+       title = `${fullTitle} — FrameVault`;
+       desc = `Explore 4K frames & color palettes from ${fullTitle} on FrameVault.`;
+       if (IMG_RE.test(img)) {
+         ogImage = `https://image.tmdb.org/t/p/w1280${img}`;
+       } else if (data.backdrop_path) {
+         ogImage = `https://image.tmdb.org/t/p/w1280${data.backdrop_path}`;
           }
         }
       }
