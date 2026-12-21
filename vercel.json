@@ -1,3 +1,8 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/m/:id", "destination": "/api/share?movie=:id" },
+    { "source": "/tv/:id", "destination": "/api/share?tv=:id" },
+    { "source": "/card", "destination": "/api/share?mode=card" }
+  ]
 }
