@@ -46,7 +46,7 @@ export async function GET(request) {
           title = `${fullTitle} — Color Palette | FrameVault`;
           desc = `Color palette & cinema frame from ${fullTitle}. Open on FrameVault for 4K stills.`;
           const imgPart = IMG_RE.test(img) ? `&img=${encodeURIComponent(img)}` : "";
-          ogImage = `${origin}/api/og-card?${type}=${id}${imgPart}&c=${encodeURIComponent(colors)}`;
+          ogImage = `${origin}/api/og-card?${type}=${id}${imgPart}&c=${encodeURIComponent(colors)}&v=2`;
         } else {
        title = `${fullTitle} — FrameVault`;
        desc = `Explore 4K frames & color palettes from ${fullTitle} on FrameVault.`;
@@ -70,7 +70,7 @@ export async function GET(request) {
   <meta property="og:description" content="${esc(desc)}" />
   <meta property="og:image" content="${esc(ogImage)}" />
   <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
+  <meta property="og:image:height" content="628" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="${esc(title)}" />
   <meta name="twitter:description" content="${esc(desc)}" />
