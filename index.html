@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr" data-mode="dark">
 <head>
+  <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FrameVault — Cinema in Every Frame</title>
@@ -11,11 +15,11 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="FrameVault — Cinema in Every Frame" />
   <meta property="og:description" content="High-resolution film frames, episode stills, cinematography credits, and exportable color palette cards." />
-  <meta property="og:image" content="/hero-cinema.jpg" />
+  <meta property="og:image" content="https://framevault-one.vercel.app/hero-cinema.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="FrameVault — Cinema in Every Frame" />
   <meta name="twitter:description" content="High-resolution film frames, episode stills, and exportable color palette cards." />
-  <meta name="twitter:image" content="/hero-cinema.jpg" />
+  <meta name="twitter:image" content="https://framevault-one.vercel.app/hero-cinema.jpg" />
 
   <!-- Inline Cinema Frame Favicon -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0e'/%3E%3Crect x='12' y='16' width='40' height='32' rx='4' fill='none' stroke='%23e5a93c' stroke-width='4'/%3E%3Cpath d='M21 16v32M43 16v32M12 25h9M12 39h9M43 25h9M43 39h9' stroke='%23e5a93c' stroke-width='3.5'/%3E%3C/svg%3E" />
@@ -1791,6 +1795,7 @@
         <span>© 2026 <strong>FrameVault</strong></span>
         <span style="opacity:0.4">·</span>
         <span data-i18n="footerCredit">Built by Ibrahim</span>
+        <span id="fv-visits" style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);"></span>
       </div>
 
       <div class="footer-socials">
@@ -1835,6 +1840,23 @@
       </div>
     </div>
   </footer>
+  <script>
+  (async () => {
+    const el = document.getElementById("fv-visits");
+    if (!el) return;
+    const ns = "framevault-one.vercel.app";
+    const counted = sessionStorage.getItem("fv_counted");
+    const action = counted ? "get" : "hit";
+    try {
+      const res = await fetch(`https://abacus.jasoncameron.dev/${action}/${ns}/visits`);
+      const data = await res.json();
+      if (typeof data.value === "number") {
+        if (!counted) sessionStorage.setItem("fv_counted", "1");
+        el.textContent = `· ${data.value.toLocaleString()} visits`;
+      }
+    } catch {}
+  })();
+</script>
 
   <!-- ================= LIGHTBOX (PRO STUDIO CONTROLS) ================= -->
   <div id="lightbox" class="lightbox" aria-hidden="true">
