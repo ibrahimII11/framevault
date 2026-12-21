@@ -17,10 +17,18 @@ export async function GET(request) {
   const mode = url.searchParams.get("mode");
   const img = url.searchParams.get("img") || "";
   const colors = url.searchParams.get("c") || "";
+  const season = url.searchParams.get("s") || "";
 
   const type = tv ? "tv" : "movie";
   const id = /^\d+$/.test(tv || movie || "") ? (tv || movie) : null;
-  const targetPath = id ? `/?${type}=${id}` : "/";
+
+  const targetParams = new URLSearchParams();
+  if (id) {
+    targetParams.set(type, id);
+    if (type === "tv" && /^\d+$/.test(season)) targetParams.set("s", season);
+    if (IMG_RE.test(img)) targetParams.set("img", img);
+  }
+  const targetPath = id ? `/?${targetParams.toString()}` : "/";
 
   const ua = request.headers.get("user-agent") || "";
   if (!BOT_RE.test(ua)) {
@@ -48,12 +56,12 @@ export async function GET(request) {
           const imgPart = IMG_RE.test(img) ? `&img=${encodeURIComponent(img)}` : "";
           ogImage = `${origin}/api/og-card?${type}=${id}${imgPart}&c=${encodeURIComponent(colors)}&v=2`;
         } else {
-       title = `${fullTitle} — FrameVault`;
-       desc = `Explore 4K frames & color palettes from ${fullTitle} on FrameVault.`;
-       if (IMG_RE.test(img)) {
-         ogImage = `https://image.tmdb.org/t/p/w1280${img}`;
-       } else if (data.backdrop_path) {
-         ogImage = `https://image.tmdb.org/t/p/w1280${data.backdrop_path}`;
+          title = `${fullTitle} — FrameVault`;
+          desc = `Explore 4K frames & color palettes from ${fullTitle} on FrameVault.`;
+          if (IMG_RE.test(img)) {
+            ogImage = `https://image.tmdb.org/t/p/w1280${img}`;
+          } else if (data.backdrop_path) {
+            ogImage = `https://image.tmdb.org/t/p/w1280${data.backdrop_path}`;
           }
         }
       }
