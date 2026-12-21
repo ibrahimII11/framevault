@@ -1887,8 +1887,8 @@
               <svg class="chevron-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"></path></svg>
             </button>
             <div class="crop-menu" id="paletteMenu">
-              <button class="crop-opt" id="lbPaletteDownload" type="button"><span>Download PNG</span><small>Save card to device</small></button>
-              <button class="crop-opt" id="lbPaletteShare" type="button"><span>Copy Share Link</span><small>Shareable link</small></button>
+              <button class="crop-opt" id="lbPaletteDownload" type="button"><span data-i18n="downloadPng">Download PNG</span><small>Save card to device</small></button>
+              <button class="crop-opt" id="lbPaletteShare" type="button"><span data-i18n="copyShareLink">Copy Share Link</span><small data-i18n="shareableLink">Shareable link</small></button>
             </div>
           </div>
 
@@ -2119,6 +2119,9 @@
         paletteCard: "Palette Card",
         renderingCard: "Rendering...",
         cardReady: "Palette card exported",
+        downloadPng: "Download PNG",
+    copyShareLink: "Copy Share Link",
+    shareableLink: "Shareable link",
         cropExport: "Crop",
         cropDesktop: "Desktop",
         cropPhone: "Phone Wallpaper",
@@ -2184,6 +2187,9 @@
         paletteCard: "بطاقة الألوان",
         renderingCard: "جاري التصميم...",
         cardReady: "تم حفظ بطاقة الألوان",
+        downloadPng: "تحميل PNG",
+        copyShareLink: "نسخ رابط المشاركة",
+        shareableLink: "رابط للمشاركة",
         cropExport: "قصّ بأبعاد",
         cropDesktop: "خلفية ديسكتوب",
         cropPhone: "خلفية جوال",
@@ -2613,6 +2619,7 @@
         url.searchParams.delete("movie");
         url.searchParams.delete("tv");
         url.searchParams.delete("s");
+        url.searchParams.delete("img");
         if (type && id) {
           url.searchParams.set(type, String(id));
           if (type === "tv" && season) url.searchParams.set("s", String(season));
@@ -2625,22 +2632,39 @@
       } catch {}
     }
 
-    async function openFromUrlParams() {
+  async function openFromUrlParams() {
       const params = new URLSearchParams(window.location.search);
       const movieId = params.get("movie");
       const tvId = params.get("tv");
       const seasonParam = Number(params.get("s") || 0) || null;
+      const imgParam = params.get("img") || "";
+
+      const openSharedFrame = async () => {
+        if (!/^\/[a-zA-Z0-9_-]+\.(jpg|jpeg|png)$/.test(imgParam)) return;
+        for (let i = 0; i < 10; i++) {
+          const list = Array.isArray(state.filteredFrames) ? state.filteredFrames : [];
+          const idx = list.findIndex((f) => f && f.file_path === imgParam);
+          if (idx >= 0) {
+            openLightbox(idx, "gallery");
+            return;
+          }
+          if (list.length > 0 && i >= 1) return;
+          await new Promise((r) => setTimeout(r, 150));
+        }
+      };
 
       if (movieId && /^\d+$/.test(movieId)) {
         try {
           const item = await tmdbFetch(`movie/${movieId}`, { language: "en-US" });
           await selectMedia({ ...item, media_type: "movie" }, { pushHistory: false });
+          await openSharedFrame();
           return true;
         } catch {}
       } else if (tvId && /^\d+$/.test(tvId)) {
         try {
           const item = await tmdbFetch(`tv/${tvId}`, { language: "en-US" });
           await selectMedia({ ...item, media_type: "tv" }, { pushHistory: false, initialSeason: seasonParam });
+          await openSharedFrame();
           return true;
         } catch {}
       }
@@ -3746,6 +3770,28 @@
         document.body.style.overflow = "";
       }
     }
+let lbTouchX = null;
+    let lbTouchY = 0;
+    els.lightbox.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1 || e.target.closest?.("button, .crop-menu")) {
+        lbTouchX = null;
+        return;
+      }
+      lbTouchX = e.touches[0].clientX;
+      lbTouchY = e.touches[0].clientY;
+    }, { passive: true });
+    els.lightbox.addEventListener("touchend", (e) => {
+      if (lbTouchX === null || !els.lightbox.classList.contains("open") || e.changedTouches.length !== 1) return;
+      const dx = e.changedTouches[0].clientX - lbTouchX;
+      const dy = e.changedTouches[0].clientY - lbTouchY;
+      lbTouchX = null;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      const list = getActiveLightboxList();
+      if (list.length < 2) return;
+      state.lightboxIndex = (state.lightboxIndex + (dx < 0 ? 1 : -1) + list.length) % list.length;
+      updateLightbox();
+    }, { passive: true });
+    
 
     function updateLightbox() {
       const list = getActiveLightboxList();
@@ -3860,25 +3906,19 @@
       if (!id) return;
       els.lbPaletteLabel.textContent = "Copying...";
       let cParam = "";
-      try {
-        let imgEl = null;
-        if (typeof loadProxyImage === "function") {
-          try { imgEl = await loadProxyImage(`${IMG_BASE}w500${f.file_path}`); } catch {}
-          if (!imgEl) {
-            try { imgEl = await loadProxyImage(f.file_path); } catch {}
-          }
-        }
-        if (imgEl && typeof extractPaletteFromImageElement === "function") {
-          cParam = paletteToParam(extractPaletteFromImageElement(imgEl));
-        }
-      } catch {}
+      if (f.file_path && typeof loadProxyImage === "function" && typeof extractPaletteFromImageElement === "function") {
+        try {
+          const imgEl = await loadProxyImage(f.file_path, "w300");
+          cParam = paletteToParam(extractPaletteFromImageElement(imgEl, 5));
+        } catch {}
+      }
       const params = new URLSearchParams({ [type]: String(id) });
       if (f.file_path) params.set("img", f.file_path);
       if (cParam) params.set("c", cParam);
       const shareUrl = `${location.origin}/card?${params.toString()}`;
       await copyTextSafe(shareUrl);
       els.lbPaletteLabel.textContent = "Link copied!";
-      if (typeof showToast === "function") showToast("Palette Card link copied");
+      if (typeof showToast === "function") showToast("Palette card link copied");
       setTimeout(() => { els.lbPaletteLabel.textContent = t("paletteCard"); }, 1800);
     });
 
@@ -4002,14 +4042,19 @@
       if (e.target === els.personModal) closePersonModal();
     });
 
-    els.shareLinkBtn.addEventListener("click", async () => {
-      const shareUrl = window.location.href;
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        showToast(t("linkCopied"));
-      } catch {
-        showToast(shareUrl);
-      }
+els.shareLinkBtn.addEventListener("click", async () => {
+      const qs = new URLSearchParams(location.search);
+      const item = state.currentItem;
+      let type = item?.media_type || (qs.has("tv") ? "tv" : "movie");
+      if (type !== "tv" && type !== "movie") type = "movie";
+      const id = item?.id || qs.get("tv") || qs.get("movie");
+      const sVal = els.seasonSelect?.value || "";
+      const sQuery = type === "tv" && /^\d+$/.test(sVal) ? `?s=${sVal}` : "";
+      const shareUrl = id
+        ? `${location.origin}/${type === "tv" ? "tv" : "m"}/${id}${sQuery}`
+        : window.location.href;
+      const ok = await copyTextSafe(shareUrl);
+      showToast(ok ? t("linkCopied") : shareUrl);
     });
 
     els.downloadZipBtn.addEventListener("click", () => {
