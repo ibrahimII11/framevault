@@ -18,20 +18,16 @@ export async function GET(request) {
     .slice(0, 6);
 
   const palette = colors.length ? colors : ["111317", "2b2d42", "8d99ae", "d90429", "edf2f4"];
-  let title = "FrameVault";
-  let year = "";
   let frameUrl = IMG_RE.test(img) ? `https://image.tmdb.org/t/p/w1280${img}` : "";
 
-  if (id && process.env.TMDB_API_KEY) {
+  if (!frameUrl && id && process.env.TMDB_API_KEY) {
     try {
       const res = await fetch(
         `https://api.themoviedb.org/3/${type}/${id}?api_key=${process.env.TMDB_API_KEY}`
       );
       if (res.ok) {
         const data = await res.json();
-        title = (data.title || data.name || "FrameVault").slice(0, 60);
-        year = (data.release_date || data.first_air_date || "").slice(0, 4);
-        if (!frameUrl && data.backdrop_path) {
+        if (data.backdrop_path) {
           frameUrl = `https://image.tmdb.org/t/p/w1280${data.backdrop_path}`;
         }
       }
@@ -46,7 +42,7 @@ export async function GET(request) {
         flexDirection: "column",
         alignItems: "center",
         flex: 1,
-        gap: "8px"
+        gap: "5px"
       },
       children: [
         {
@@ -55,8 +51,8 @@ export async function GET(request) {
             style: {
               display: "flex",
               width: "100%",
-              height: "54px",
-              borderRadius: "8px",
+              height: "34px",
+              borderRadius: "6px",
               backgroundColor: `#${hex}`,
               border: "1px solid rgba(255,255,255,0.14)"
             }
@@ -66,8 +62,8 @@ export async function GET(request) {
           type: "span",
           props: {
             style: {
-              fontSize: "14px",
-              color: "#9ca3af",
+              fontSize: "13px",
+              color: "#a1a1aa",
               letterSpacing: "0.06em"
             },
             children: `#${hex.toUpperCase()}`
@@ -84,10 +80,8 @@ export async function GET(request) {
         display: "flex",
         flexDirection: "column",
         width: "1200px",
-        height: "630px",
+        height: "628px",
         backgroundColor: "#0b0c0e",
-        padding: "24px",
-        gap: "18px",
         fontFamily: "sans-serif"
       },
       children: [
@@ -96,74 +90,26 @@ export async function GET(request) {
           props: {
             style: {
               display: "flex",
-              width: "1152px",
-              height: "430px",
-              borderRadius: "14px",
-              overflow: "hidden",
-              backgroundColor: "#14161a",
-              border: "1px solid rgba(255,255,255,0.1)"
-            },
-            children: frameUrl
-              ? [
-                  {
-                    type: "img",
-                    props: {
-                      src: frameUrl,
-                      width: 1152,
-                      height: 430,
-                      style: { objectFit: "cover", width: "1152px", height: "430px" }
-                    }
-                  }
-                ]
-              : []
-          }
-        },
-        {
-          type: "div",
-          props: {
-            style: {
-              display: "flex",
               alignItems: "center",
-              justifyContent: "space-between",
-              width: "1152px",
-              height: "134px",
-              gap: "24px"
+              width: "1200px",
+              height: "84px",
+              padding: "10px 20px",
+              gap: "18px",
+              backgroundColor: "#0b0c0e",
+              borderBottom: "1px solid rgba(255,255,255,0.08)"
             },
             children: [
               {
-                type: "div",
+                type: "span",
                 props: {
                   style: {
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "center",
-                    width: "340px",
-                    gap: "6px"
+                    width: "126px",
+                    fontSize: "13px",
+                    fontWeight: 700,
+                    color: "#9ca3af",
+                    letterSpacing: "0.18em"
                   },
-                  children: [
-                    {
-                      type: "span",
-                      props: {
-                        style: {
-                          fontSize: "26px",
-                          fontWeight: 700,
-                          color: "#ffffff"
-                        },
-                        children: title
-                      }
-                    },
-                    {
-                      type: "span",
-                      props: {
-                        style: {
-                          fontSize: "16px",
-                          color: "#9ca3af",
-                          letterSpacing: "0.14em"
-                        },
-                        children: year ? `${year}  ·  FRAMEVAULT` : "FRAMEVAULT"
-                      }
-                    }
-                  ]
+                  children: "FRAMEVAULT"
                 }
               },
               {
@@ -180,6 +126,31 @@ export async function GET(request) {
               }
             ]
           }
+        },
+        {
+          type: "div",
+          props: {
+            style: {
+              display: "flex",
+              width: "1200px",
+              height: "544px",
+              backgroundColor: "#000000",
+              overflow: "hidden"
+            },
+            children: frameUrl
+              ? [
+                  {
+                    type: "img",
+                    props: {
+                      src: frameUrl,
+                      width: 1200,
+                      height: 544,
+                      style: { objectFit: "cover", width: "1200px", height: "544px" }
+                    }
+                  }
+                ]
+              : []
+          }
         }
       ]
     }
@@ -187,7 +158,7 @@ export async function GET(request) {
 
   return new ImageResponse(card, {
     width: 1200,
-    height: 630,
+    height: 628,
     headers: {
       "Cache-Control": "public, max-age=86400, s-maxage=31536000, immutable"
     }
