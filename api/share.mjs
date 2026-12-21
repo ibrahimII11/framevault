@@ -39,11 +39,12 @@ export async function GET(request) {
       if (res.ok) {
         const data = await res.json();
         const name = data.title || data.name || "FrameVault";
-        const year = (data.release_date || data.first_air_date || "").slice(0, 4);
-        const fullTitle = year ? `${name} (${year})` : name;
-
-        if (mode === "card" && IMG_RE.test(img)) {
-          title = `${fullTitle} — Color Palette | FrameVault`;
+       if (mode === "card") {
+         title = `${fullTitle} — Color Palette | FrameVault`;
+         desc = `Color palette & cinema frame from ${fullTitle}. Open on FrameVault for 4K stills.`;
+         const imgPart = IMG_RE.test(img) ? `&img=${encodeURIComponent(img)}` : "";
+         ogImage = `${origin}/api/og-card?${type}=${id}${imgPart}&c=${encodeURIComponent(colors)}`;
+       } else {
           desc = `Color palette & cinema frame from ${fullTitle}. Open on FrameVault for 4K stills.`;
           ogImage = `${origin}/api/og-card?${type}=${id}&img=${encodeURIComponent(img)}&c=${encodeURIComponent(colors)}`;
         } else {
