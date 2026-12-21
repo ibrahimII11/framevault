@@ -1888,7 +1888,7 @@
             </button>
             <div class="crop-menu" id="paletteMenu">
               <button class="crop-opt" id="lbPaletteDownload" type="button"><span>Download PNG</span><small>Save card to device</small></button>
-              <button class="crop-opt" id="lbPaletteShare" type="button"><span>Copy Share Link</span><small>Preview card on X</small></button>
+              <button class="crop-opt" id="lbPaletteShare" type="button"><span>Copy Share Link</span><small>Shareable link</small></button>
             </div>
           </div>
 
@@ -3834,7 +3834,7 @@
       const shareUrl = `${location.origin}/${path}/${id}${q}`;
       await copyTextSafe(shareUrl);
       els.lbShareLabel.textContent = "Copied!";
-      if (typeof showToast === "function") showToast("Frame link copied for X");
+      if (typeof showToast === "function") showToast("Link copied");
       setTimeout(() => { els.lbShareLabel.textContent = "Share"; }, 1800);
     });
 
@@ -3878,7 +3878,7 @@
       const shareUrl = `${location.origin}/card?${params.toString()}`;
       await copyTextSafe(shareUrl);
       els.lbPaletteLabel.textContent = "Link copied!";
-      if (typeof showToast === "function") showToast("Palette Card link copied for X");
+      if (typeof showToast === "function") showToast("Palette Card link copied");
       setTimeout(() => { els.lbPaletteLabel.textContent = t("paletteCard"); }, 1800);
     });
 
